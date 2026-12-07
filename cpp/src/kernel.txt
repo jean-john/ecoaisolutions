@@ -1,0 +1,321 @@
+// ============================================================
+//  ECOAI-OS · um pequeno sistema operativo escrito em C++
+//  Academia ECOAI · Curso Introducao a Programacao com C++
+//  Corre sem Windows nem Linux: fala directamente com o hardware.
+// ============================================================
+
+typedef unsigned char      u8;
+typedef unsigned short     u16;
+typedef unsigned int       u32;
+typedef unsigned long long u64;
+
+// ---------- Portas de entrada/saida (falar com o hardware) ----------
+static inline void outb(u16 porta, u8 valor) { asm volatile("outb %0, %1" : : "a"(valor), "Nd"(porta)); }
+static inline u8 inb(u16 porta) { u8 v; asm volatile("inb %1, %0" : "=a"(v) : "Nd"(porta)); return v; }
+static inline u64 rdtsc() { u32 lo, hi; asm volatile("rdtsc" : "=a"(lo), "=d"(hi)); return ((u64)hi << 32) | lo; }
+
+// ---------- Porta serie (copia de tudo o que aparece no ecra) ----------
+class Serie {
+public:
+    void iniciar() {
+        outb(0x3F9, 0x00); outb(0x3FB, 0x80); outb(0x3F8, 0x03); outb(0x3F9, 0x00);
+        outb(0x3FB, 0x03); outb(0x3FA, 0xC7); outb(0x3FC, 0x0B);
+    }
+    void enviar(char c) { while ((inb(0x3FD) & 0x20) == 0) {} outb(0x3F8, (u8)c); }
+};
+static Serie serie;
+
+// ---------- Ecra em modo de texto VGA: 80 colunas x 25 linhas ----------
+enum Cor : u8 { PRETO = 0, AZUL = 1, VERDE = 2, CIANO = 3, VERMELHO = 4, MAGENTA = 5, CASTANHO = 6, CINZA = 7,
+                CINZA_ESCURO = 8, AZUL_CLARO = 9, VERDE_CLARO = 10, CIANO_CLARO = 11, VERMELHO_CLARO = 12,
+                ROSA = 13, AMARELO = 14, BRANCO = 15 };
+
+class Ecra {
+    // a memoria de video comeca no endereco 0xB8000
+    static u16* memoria() { return (u16*)0xB8000; }
+    int linha, coluna;
+    u8 cor;
+public:
+    static const int LARGURA = 80, ALTURA = 25;
+    void definirCor(u8 frente, u8 fundo = PRETO) { cor = (u8)(frente | (fundo << 4)); }
+    u8 corActual() const { return cor; }
+    void limpar() {
+        for (int i = 0; i < LARGURA * ALTURA; i++) memoria()[i] = (u16)' ' | ((u16)cor << 8);
+        linha = coluna = 0; moverCursor();
+    }
+    void moverCursor() {
+        u16 pos = (u16)(linha * LARGURA + coluna);
+        outb(0x3D4, 0x0F); outb(0x3D5, (u8)(pos & 0xFF));
+        outb(0x3D4, 0x0E); outb(0x3D5, (u8)(pos >> 8));
+    }
+    void rolar() {
+        for (int i = 0; i < LARGURA * (ALTURA - 1); i++) memoria()[i] = memoria()[i + LARGURA];
+        for (int i = 0; i < LARGURA; i++) memoria()[LARGURA * (ALTURA - 1) + i] = (u16)' ' | ((u16)cor << 8);
+        linha = ALTURA - 1;
+    }
+    void escreverCar(u8 c) {
+        if (c == '\n') { coluna = 0; linha++; }
+        else if (c == '\b') { if (coluna > 0) { coluna--; memoria()[linha * LARGURA + coluna] = (u16)' ' | ((u16)cor << 8); } }
+        else {
+            memoria()[linha * LARGURA + coluna] = (u16)c | ((u16)cor << 8);
+            if (++coluna == LARGURA) { coluna = 0; linha++; }
+        }
+        if (linha == ALTURA) rolar();
+        moverCursor();
+    }
+    // converte texto UTF-8 (com acentos) para os caracteres da placa de video (CP437)
+    void escrever(const char* t) {
+        const u8* s = (const u8*)t;
+        while (*s) {
+            u8 c = *s++;
+            if (c == 0xC3) {
+                u8 d = *s++;
+                const u8 de[]   = {0xA1, 0xA0, 0xA2, 0xA3, 0xA9, 0xAA, 0xAD, 0xB3, 0xB4, 0xB5, 0xBA, 0xA7, 0x87, 0x81, 0x89, 0x93};
+                const u8 para[] = {0xA0, 0x85, 0x83, 'a',  0x82, 0x88, 0xA1, 0xA2, 0x93, 'o',  0xA3, 0x87, 0x80, 'A',  0x90, 'O'};
+                u8 r = '?';
+                for (int i = 0; i < 16; i++) if (de[i] == d) r = para[i];
+                escreverCar(r); serie.enviar((char)c); serie.enviar((char)d);
+            } else if (c == 0xC2 && *s == 0xB7) {   // ponto do meio
+                s++; escreverCar(0xFA); serie.enviar((char)0xC2); serie.enviar((char)0xB7);
+            } else if (c == 0xE2) {                 // caracteres especiais: █ ░ ─
+                u8 b1 = *s++, b2 = *s++;
+                u8 r = '#';
+                if (b1 == 0x96 && b2 == 0x88) r = 0xDB;
+                if (b1 == 0x96 && b2 == 0x91) r = 0xB0;
+                if (b1 == 0x94 && b2 == 0x80) r = 0xC4;
+                escreverCar(r); serie.enviar((char)c); serie.enviar((char)b1); serie.enviar((char)b2);
+            } else { escreverCar(c); serie.enviar((char)c); }
+        }
+    }
+    void escreverNum(int n) {
+        if (n < 0) { escrever("-"); n = -n; }
+        char buf[24]; int i = 0;
+        do { buf[i++] = (char)('0' + n % 10); n /= 10; } while (n > 0);
+        char saida[24]; int j = 0;
+        while (i > 0) saida[j++] = buf[--i];
+        saida[j] = 0; escrever(saida);
+    }
+    void escreverDois(int n) { if (n < 10) escrever("0"); escreverNum(n); }
+};
+static Ecra ecra;
+
+// ---------- Teclado: le as teclas directamente do controlador PS/2 ----------
+static const char TECLAS_NORMAL[]  = "\0\0331234567890-=\b\tqwertyuiop[]\n\0asdfghjkl;'`\0\\zxcvbnm,./\0*\0 ";
+static const char TECLAS_MAIUSC[]  = "\0\033!@#$%^&*()_+\b\tQWERTYUIOP{}\n\0ASDFGHJKL:\"~\0|ZXCVBNM<>?\0*\0 ";
+class Teclado {
+    bool shift;
+public:
+    char lerTecla() {                       // espera ate haver uma tecla
+        while (true) {
+            if ((inb(0x64) & 1) == 0) continue;
+            u8 codigo = inb(0x60);
+            if (codigo == 0x2A || codigo == 0x36) { shift = true; continue; }
+            if (codigo == 0xAA || codigo == 0xB6) { shift = false; continue; }
+            if (codigo & 0x80) continue;        // tecla largada
+            if (codigo > 57) continue;
+            char c = shift ? TECLAS_MAIUSC[codigo] : TECLAS_NORMAL[codigo];
+            if (c) return c;
+        }
+    }
+};
+static Teclado teclado;
+
+// ---------- Relogio do PC (chip RTC/CMOS) ----------
+static u8 lerCMOS(u8 reg) { outb(0x70, reg); return inb(0x71); }
+static int bcd(u8 v) { return (v & 0x0F) + (v >> 4) * 10; }
+
+// ---------- Pequena biblioteca de texto (nao ha biblioteca padrao aqui!) ----------
+static bool igual(const char* a, const char* b) { while (*a && *a == *b) { a++; b++; } return *a == *b; }
+static bool comeca(const char* a, const char* p) { while (*p) if (*a++ != *p++) return false; return true; }
+static const char* saltarEspacos(const char* s) { while (*s == ' ') s++; return s; }
+static bool lerInteiro(const char*& s, int& n) {
+    s = saltarEspacos(s);
+    bool neg = false; if (*s == '-') { neg = true; s++; }
+    if (*s < '0' || *s > '9') return false;
+    n = 0; while (*s >= '0' && *s <= '9') n = n * 10 + (*s++ - '0');
+    if (neg) n = -n;
+    return true;
+}
+
+static void lerLinha(char* buf, int max) {
+    int n = 0;
+    while (true) {
+        char c = teclado.lerTecla();
+        if (c == '\n') { buf[n] = 0; ecra.escrever("\n"); return; }
+        if (c == '\b') { if (n > 0) { n--; ecra.escreverCar('\b'); serie.enviar('\b'); } continue; }
+        if (n < max - 1 && c >= ' ') { buf[n++] = c; char s[2] = {c, 0}; ecra.escrever(s); }
+    }
+}
+
+// ---------- Comandos da linha de comandos ----------
+static u32 memoriaKB = 0;
+
+static void logotipo() {
+    ecra.definirCor(VERDE_CLARO);
+    ecra.escrever("  ██████████   ████████   ██████     ██████   ██████      ██████     ████████\n");
+    ecra.escrever("  ██         ██         ██      ██ ██      ██   ██      ██      ██ ██\n");
+    ecra.escrever("  ████████   ██         ██      ██ ██████████   ██      ██      ██   ██████\n");
+    ecra.escrever("  ██         ██         ██      ██ ██      ██   ██      ██      ██         ██\n");
+    ecra.escrever("  ██████████   ████████   ██████   ██      ██ ██████      ██████   ████████\n");
+    ecra.definirCor(AZUL_CLARO);
+    ecra.escrever("  Sistema operativo escrito em C++ · Academia ECOAI · v1.0\n\n");
+    ecra.definirCor(CINZA);
+}
+
+static void ajuda() {
+    ecra.definirCor(AMARELO); ecra.escrever("Comandos disponíveis:\n"); ecra.definirCor(CINZA);
+    ecra.escrever("  ajuda            mostra esta lista\n");
+    ecra.escrever("  sobre            o que é o ECOAI-OS\n");
+    ecra.escrever("  hora             lê o relógio do computador\n");
+    ecra.escrever("  calc 12 * 7      calculadora (+ - * / %)\n");
+    ecra.escrever("  tabuada 7        mostra a tabuada\n");
+    ecra.escrever("  primos 50        números primos até N\n");
+    ecra.escrever("  adivinha         jogo: adivinha o número de 1 a 100\n");
+    ecra.escrever("  memoria          memória RAM do computador\n");
+    ecra.escrever("  cor 10           muda a cor do texto (1 a 15)\n");
+    ecra.escrever("  cpu              identifica o processador\n");
+    ecra.escrever("  arcoiris         as 16 cores da placa de vídeo\n");
+    ecra.escrever("  limpar           limpa o ecrã\n");
+}
+
+static void sobre() {
+    ecra.escrever("O ECOAI-OS foi escrito em C++ e arranca sem Windows nem Linux.\n");
+    ecra.escrever("Ele próprio escreve na memória de vídeo, lê o teclado e o relógio\n");
+    ecra.escrever("através das portas do hardware. É assim que nascem os sistemas\n");
+    ecra.escrever("operativos, os drivers e o software dos aparelhos que usamos.\n");
+}
+
+static void hora() {
+    while (lerCMOS(0x0A) & 0x80) {}         // espera que o relogio nao esteja a actualizar
+    int s = bcd(lerCMOS(0x00)), m = bcd(lerCMOS(0x02)), h = bcd(lerCMOS(0x04));
+    int dia = bcd(lerCMOS(0x07)), mes = bcd(lerCMOS(0x08)), ano = bcd(lerCMOS(0x09));
+    ecra.escrever("Relógio do PC: ");
+    ecra.escreverDois(h); ecra.escrever(":"); ecra.escreverDois(m); ecra.escrever(":"); ecra.escreverDois(s);
+    ecra.escrever("   Data: "); ecra.escreverDois(dia); ecra.escrever("/"); ecra.escreverDois(mes);
+    ecra.escrever("/20"); ecra.escreverDois(ano); ecra.escrever("\n");
+}
+
+static void calc(const char* args) {
+    int a, b;
+    if (!lerInteiro(args, a)) { ecra.escrever("Uso: calc 12 * 7\n"); return; }
+    args = saltarEspacos(args); char op = *args++;
+    if (!lerInteiro(args, b)) { ecra.escrever("Uso: calc 12 * 7\n"); return; }
+    int r = 0;
+    if (op == '+') r = a + b; else if (op == '-') r = a - b; else if (op == '*' || op == 'x') r = a * b;
+    else if (op == '/' || op == '%') {
+        if (b == 0) { ecra.definirCor(VERMELHO_CLARO); ecra.escrever("Erro: não se pode dividir por zero!\n"); ecra.definirCor(CINZA); return; }
+        r = (op == '/') ? a / b : a % b;
+    } else { ecra.escrever("Operação desconhecida\n"); return; }
+    ecra.escreverNum(a); ecra.escrever(" "); char o[2] = {op, 0}; ecra.escrever(o); ecra.escrever(" ");
+    ecra.escreverNum(b); ecra.escrever(" = "); ecra.definirCor(VERDE_CLARO); ecra.escreverNum(r); ecra.definirCor(CINZA); ecra.escrever("\n");
+}
+
+static void tabuada(const char* args) {
+    int n;
+    if (!lerInteiro(args, n)) { ecra.escrever("Uso: tabuada 7\n"); return; }
+    for (int i = 1; i <= 10; i++) {
+        ecra.escrever("  "); ecra.escreverNum(n); ecra.escrever(" x "); ecra.escreverNum(i);
+        ecra.escrever(" = "); ecra.escreverNum(n * i); ecra.escrever("\n");
+    }
+}
+
+static bool ePrimo(int n) { if (n < 2) return false; for (int d = 2; d * d <= n; d++) if (n % d == 0) return false; return true; }
+static void primos(const char* args) {
+    int n;
+    if (!lerInteiro(args, n) || n > 5000) { ecra.escrever("Uso: primos 50 (máximo 5000)\n"); return; }
+    int conta = 0;
+    for (int i = 2; i <= n; i++) if (ePrimo(i)) { ecra.escreverNum(i); ecra.escrever(" "); conta++; }
+    ecra.escrever("\n"); ecra.definirCor(VERDE_CLARO); ecra.escreverNum(conta); ecra.escrever(" números primos.\n"); ecra.definirCor(CINZA);
+}
+
+static void adivinha() {
+    int segredo = (int)((u32)rdtsc() % 100u) + 1;
+    ecra.definirCor(AMARELO); ecra.escrever("Pensei num número de 1 a 100. Consegues adivinhar?\n"); ecra.definirCor(CINZA);
+    int tentativas = 0; char buf[16];
+    while (true) {
+        ecra.escrever("Palpite: "); lerLinha(buf, 16);
+        const char* p = buf; int n;
+        if (!lerInteiro(p, n)) { ecra.escrever("Escreve um número.\n"); continue; }
+        tentativas++;
+        if (n > segredo) ecra.escrever("  Mais baixo!\n");
+        else if (n < segredo) ecra.escrever("  Mais alto!\n");
+        else {
+            ecra.definirCor(VERDE_CLARO); ecra.escrever("  Acertaste em "); ecra.escreverNum(tentativas);
+            ecra.escrever(" tentativas!\n"); ecra.definirCor(CINZA); return;
+        }
+    }
+}
+
+static void memoria() {
+    if (memoriaKB == 0) {   // plano B: perguntar ao chip CMOS (blocos de 64 KB acima de 16 MB)
+        u32 blocos = lerCMOS(0x34) | ((u32)lerCMOS(0x35) << 8);
+        memoriaKB = blocos * 64 + 16 * 1024;
+    }
+    ecra.escrever("Memória RAM detectada: ");
+    ecra.definirCor(VERDE_CLARO); ecra.escreverNum(memoriaKB / 1024); ecra.escrever(" MB"); ecra.definirCor(CINZA);
+    ecra.escrever("\n");
+}
+
+static void cor(const char* args) {
+    int n;
+    if (!lerInteiro(args, n) || n < 1 || n > 15) { ecra.escrever("Uso: cor 10 (de 1 a 15)\n"); return; }
+    ecra.definirCor((u8)n); ecra.escrever("Nova cor do texto!\n");
+}
+
+static void cpu() {
+    u32 a, b, c, d; char nome[13];
+    asm volatile("cpuid" : "=a"(a), "=b"(b), "=c"(c), "=d"(d) : "a"(0));
+    u32* p = (u32*)nome; p[0] = b; p[1] = d; p[2] = c; nome[12] = 0;
+    ecra.escrever("Processador: "); ecra.definirCor(VERDE_CLARO); ecra.escrever(nome); ecra.definirCor(CINZA);
+    ecra.escrever("  (lido com a instrução CPUID)\n");
+    u64 t0 = rdtsc(); for (volatile int i = 0; i < 1000000; i++) {} u64 t1 = rdtsc();
+    ecra.escrever("Um ciclo de 1 milhão de voltas levou "); ecra.escreverNum((int)((u32)(t1 - t0) / 1000u));
+    ecra.escrever(" mil ciclos de relógio.\n");
+}
+
+static void arcoiris() {
+    for (int f = 1; f < 8; f++) {          // fundo colorido: so 8 cores possiveis
+        ecra.definirCor(BRANCO, (u8)f);
+        ecra.escrever("   C++   ");
+    }
+    ecra.definirCor(CINZA); ecra.escrever("\n");
+    for (int f = 1; f < 16; f++) { ecra.definirCor((u8)f); ecra.escrever("████"); }
+    ecra.definirCor(CINZA); ecra.escrever("\n");
+}
+
+// ---------- Ponto de entrada: o arranque chama esta funcao ----------
+struct InfoMultiboot { u32 flags, mem_lower, mem_upper; };
+
+extern "C" void kmain(u32 magico, InfoMultiboot* info) {
+    serie.iniciar();
+    ecra.definirCor(CINZA);
+    ecra.limpar();
+    if (magico == 0x2BADB002 && (info->flags & 1)) memoriaKB = info->mem_upper + 1024;
+    logotipo();
+    ecra.escrever("Olá! Escreve "); ecra.definirCor(AMARELO); ecra.escrever("ajuda"); ecra.definirCor(CINZA);
+    ecra.escrever(" e carrega em Enter para ver os comandos.\n\n");
+
+    char linhaCmd[80];
+    while (true) {
+        u8 antes = ecra.corActual();
+        ecra.definirCor(VERDE_CLARO); ecra.escrever("ecoai"); ecra.definirCor(BRANCO); ecra.escrever("> ");
+        ecra.definirCor(antes & 0x0F);
+        lerLinha(linhaCmd, 80);
+        const char* c = saltarEspacos(linhaCmd);
+        if (*c == 0) continue;
+        if (igual(c, "ajuda")) ajuda();
+        else if (igual(c, "sobre")) sobre();
+        else if (igual(c, "hora")) hora();
+        else if (comeca(c, "calc")) calc(c + 4);
+        else if (comeca(c, "tabuada")) tabuada(c + 7);
+        else if (comeca(c, "primos")) primos(c + 6);
+        else if (igual(c, "adivinha")) adivinha();
+        else if (igual(c, "memoria")) memoria();
+        else if (comeca(c, "cor")) cor(c + 3);
+        else if (igual(c, "cpu")) cpu();
+        else if (igual(c, "arcoiris")) arcoiris();
+        else if (igual(c, "limpar")) ecra.limpar();
+        else if (igual(c, "ecoai")) logotipo();
+        else { ecra.escrever("Comando desconhecido: "); ecra.escrever(c); ecra.escrever(" (escreve ajuda)\n"); }
+    }
+}

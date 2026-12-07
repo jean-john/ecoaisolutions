@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C++ em acção · Academia ECOAI</title>
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<meta name="description" content="Quatro programas em C++ a correr no navegador: sistema operativo, sistema embebido, fractal e jogo 3D, com compilação ao vivo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: entusiasmo de laboratório, sala de aula projectada no Meet: grande e legível.
+   IDEA: uma bancada de electrónica com três aparelhos ligados, cada um movido por C++.
+   PICTURE: o próprio aparelho a funcionar (monitor do PC, cruzamento com semáforo, fractal).
+   COLOUR and TYPE: grafite escuro, vermelho ECOAI, luzes de LED reais; Space Grotesk + Inter + JetBrains Mono.
+   LAYOUT: cabeçalho com três separadores; cada vista = aparelho grande + painel de comandos + código. */
+:root{color-scheme:dark;--bg:#111214;--panel:#1b1d21;--line:#2c2f35;--ink:#f3f0ea;--dim:#a9adb5;--red:#e5432c;--coral:#fb6e52;--green:#2bd46b;--amber:#ffb020;--blue:#4aa3d8}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.05;text-wrap:balance;margin:0}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+button{font:600 16px Inter,sans-serif;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:0 16px;cursor:pointer}
+button:hover{border-color:var(--dim)}button:focus-visible,input:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--red);color:#fff}
+header .wrap{display:flex;flex-wrap:wrap;gap:18px 32px;align-items:end;justify-content:space-between}
+header h1{font-size:clamp(34px,5vw,52px)}
+header p{margin:8px 0 0;max-width:60ch;font-size:17px;opacity:.95}
+nav{display:flex;flex-wrap:wrap;gap:8px}
+nav a{color:#fff;text-decoration:none;font-weight:600;padding:10px 16px;border-radius:10px;border:1px solid rgba(255,255,255,.45);min-height:44px;display:flex;align-items:center}
+nav a[aria-current=page]{background:#fff;color:var(--red);border-color:#fff}
+</style>
+<header class="band">
+  <div class="wrap">
+    <div>
+      <h1>C++ em acção</h1>
+      <p>Quatro programas escritos em C++, a correr aqui mesmo: um sistema operativo, um sistema embebido, um cálculo pesado e um jogo 3D. Vê, altera o código, recompila e volta a ver. Academia ECOAI · última aula.</p>
+    </div>
+    <nav aria-label="Demonstrações">
+      <a href="#" id="btnEcra" title="Ecrã inteiro (F11)">⛶ Ecrã inteiro</a>
+      <a href="#os">1 · Sistema operativo</a>
+      <a href="#semaforo">2 · Semáforo embebido</a>
+      <a href="#fractal">3 · Fractal</a>
+      <a href="#jogo">4 · Jogo 3D</a>
+    </nav>
+  </div>
+</header>
+
+<style>
+.view{display:none}.view.on{display:block}
+.grid{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.side h2{font-size:32px;margin-bottom:10px}
+.side p{margin:0 0 14px;color:var(--dim)}
+.side p b{color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 18px}
+.chips button{font:700 15px "JetBrains Mono",monospace;color:var(--green);background:#0c1a12;border-color:#1f4a31}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}
+.facts div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px}
+.facts b{display:block;font:700 26px "Space Grotesk",sans-serif;color:var(--coral);white-space:nowrap}
+.facts span{font-size:13px;color:var(--dim)}
+.note{font-size:13px;color:var(--dim)}
+/* monitor */
+.monitor{background:linear-gradient(#2a2d33,#1c1e22);border-radius:22px;padding:18px 18px 36px;box-shadow:0 30px 60px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.08);position:relative}
+.monitor::after{content:"ECOAI";position:absolute;bottom:10px;left:50%;transform:translateX(-50%);font:700 12px "Space Grotesk";letter-spacing:.1em;color:#6b7078}
+.tela{background:#000;border-radius:8px;aspect-ratio:768/500;position:relative;overflow:hidden}
+#ecra{position:absolute;left:0;top:0;width:768px;height:500px;transform-origin:0 0}
+#ecra>div{white-space:pre;font:16px/20px "JetBrains Mono","Courier New",monospace;color:#ccc}
+#ecra canvas{display:none}
+.ligar{position:absolute;inset:0;display:grid;place-items:center;background:radial-gradient(circle at 50% 45%,#1d2025,#000);text-align:center;z-index:2}
+.ligar button{background:var(--red);border:0;color:#fff;font-size:20px;padding:0 28px;min-height:60px;border-radius:40px;box-shadow:0 0 0 8px rgba(229,67,44,.18)}
+.ligar small{display:block;margin-top:14px;color:#8b9098;font-size:14px}
+</style>
+
+<section class="view band" id="v-os">
+  <div class="wrap grid">
+    <div class="monitor">
+      <div class="tela" id="tela">
+        <div id="ecra"><div></div><canvas></canvas></div>
+        <div class="ligar" id="ligar"><div><button id="btnLigar">⏻ Ligar o computador</button><small id="estadoLigar">Um PC virtual vai arrancar o ECOAI-OS</small></div></div>
+      </div>
+    </div>
+    <div class="side">
+      <h2>ECOAI-OS</h2>
+      <p>Um sistema operativo de verdade, escrito em C++. Não há Windows nem Linux por baixo: o programa escreve directamente na <b>memória de vídeo</b>, lê o <b>teclado</b> e o <b>relógio</b> pelas portas do hardware.</p>
+      <p>Depois de ligar, clica no ecrã e escreve, ou usa estes atalhos:</p>
+      <div class="chips" id="chips"></div>
+      <div class="facts">
+        <div><b>17 KB</b><span>tamanho do sistema</span></div>
+        <div><b>320</b><span>linhas de C++</span></div>
+        <div><b>0</b><span>bibliotecas usadas</span></div>
+      </div>
+      <p class="note">O PC virtual é o emulador v86 (código aberto, licença BSD), que imita um processador x86 dentro do navegador.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+.cena{background:#1a1c1f;border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.cena svg{display:block;width:100%;height:auto}
+.painel{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:14px}
+#btnPeao{background:var(--red);border:0;color:#fff;font-size:18px;min-height:56px;padding:0 24px;border-radius:30px}
+#btnPeao:active{transform:scale(.97)}
+.estado{font:700 15px "JetBrains Mono",monospace;color:var(--amber)}
+.pinos{background:#0d2a1c;border:1px solid #1f4a31;border-radius:14px;padding:14px 16px;margin:14px 0}
+.pinos h3{font-size:16px;color:#9fd8b4;margin-bottom:8px}
+.pino{display:flex;align-items:center;gap:10px;font:14px "JetBrains Mono",monospace;padding:3px 0;color:#cfe9da}
+.led{width:16px;height:16px;border-radius:50%;background:#26302b;flex:none;transition:background .1s,box-shadow .1s}
+.pino .v{margin-left:auto;font-weight:700}
+</style>
+
+<section class="view band" id="v-semaforo">
+  <div class="wrap grid">
+    <div>
+      <div class="cena"><svg id="rua" viewBox="0 0 900 520" role="img" aria-label="Cruzamento com semáforo de carros, semáforo de peões e carros a circular"></svg></div>
+      <div class="painel">
+        <button id="btnPeao">● Botão dos peões</button>
+        <button id="btnSom">Som: desligado</button>
+        <span class="estado" id="estadoSem">VERDE_CARROS</span>
+      </div>
+    </div>
+    <div class="side">
+      <h2>Semáforo inteligente</h2>
+      <p>Um <b>sistema embebido</b> é um pequeno computador dentro de um aparelho: semáforos, micro-ondas, carros, telemóveis. Este é programado em C++ como um Arduino: uma função <b>loop()</b> corre sem parar e decide que luzes acender com <b>digitalWrite()</b>.</p>
+      <p>Carrega no botão dos peões e acompanha a <b>máquina de estados</b>: amarelo, vermelho, verde para peões com contagem e "bip" para cegos.</p>
+      <div class="pinos" id="pinos"><h3>Pinos do microcontrolador</h3></div>
+      <p><b>Altera o código mais abaixo</b> e carrega em <b>Compilar e correr</b>: o semáforo passa a obedecer à nova versão.</p>
+      <p class="note">Travessias de peões: <b id="trav">0</b>. O mesmo ficheiro .cpp grava-se num Arduino ou ESP32 trocando só as duas funções da "placa".</p>
+    </div>
+  </div>
+</section>
+
+<style>
+.fig{position:relative;background:#000;border-radius:18px;overflow:hidden;aspect-ratio:960/600;cursor:zoom-in}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.calc{position:absolute;inset:auto 12px 12px auto;background:rgba(0,0,0,.65);padding:6px 12px;border-radius:8px;font:13px "JetBrains Mono",monospace;color:#ddd}
+.big{font:700 clamp(32px,4vw,46px)/1 "Space Grotesk",sans-serif;color:var(--coral);margin:4px 0 2px;white-space:nowrap}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+label.sl{display:block;font-weight:600;margin:12px 0 4px}
+input[type=range]{width:100%;height:44px;accent-color:var(--red)}
+</style>
+
+<section class="view band" id="v-fractal">
+  <div class="wrap grid">
+    <div>
+      <div class="fig" id="fig"><canvas id="tela2" width="960" height="600"></canvas><div class="calc" id="calc">a calcular…</div></div>
+    </div>
+    <div class="side">
+      <h2>Fractal de Mandelbrot</h2>
+      <p>Para cada um dos <b>576 000 pixéis</b>, o C++ repete <b>z = z² + c</b> até centenas de vezes. Clica na imagem para ampliar 3× nesse ponto: o desenho nunca acaba.</p>
+      <div class="big" id="milhoes">–</div>
+      <p id="tempo">contas por imagem</p>
+      <div class="ctrl">
+        <button id="btnVoltar">− Afastar</button>
+        <button id="btnInicio">Início</button>
+        <button id="btnCavalo">Vale dos cavalos-marinhos</button>
+        <button id="btnElefante">Vale dos elefantes</button>
+      </div>
+      <p><b>Altera o código mais abaixo</b> e recompila: muda a fórmula e nasce outro fractal.</p>
+      <label class="sl" for="iter">Detalhe: <span id="iterV">500</span> repetições por pixel</label>
+      <input type="range" id="iter" min="100" max="3000" step="100" value="500">
+      <p class="note">Ampliação actual: <b id="zoom">1×</b>. Os números <b>double</b> do C++ aguentam cerca de 10 biliões de vezes antes de o desenho ficar em blocos.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+.jogo{position:relative;background:#000;border-radius:18px;overflow:hidden;aspect-ratio:480/300;outline:none}
+.jogo canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+.hud{position:absolute;top:12px;right:14px;font:700 clamp(14px,1.8vw,20px) "Space Grotesk",sans-serif;color:#fff;text-shadow:0 2px 6px #000;text-align:right}
+.ganhou{position:absolute;inset:0;display:none;place-items:center;background:rgba(0,0,0,.55);text-align:center;color:#fff}
+.ganhou.on{display:grid}.ganhou b{display:block;font:700 clamp(28px,4vw,44px) "Space Grotesk";color:#ffc428}
+.comeca[hidden]{display:none}.comeca{position:absolute;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.45);color:#fff;font:600 18px Inter;cursor:pointer}
+.setas{display:grid;grid-template-columns:repeat(3,56px);gap:6px;margin-top:12px}
+.setas button{min-height:52px;font-size:20px;padding:0;touch-action:none}
+.teclas{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:15px;margin:8px 0 14px}
+.teclas kbd{font:700 13px "JetBrains Mono",monospace;background:#26292e;border:1px solid var(--line);border-radius:6px;padding:2px 8px;white-space:nowrap}
+</style>
+
+<section class="view band" id="v-jogo">
+  <div class="wrap grid">
+    <div>
+      <div class="jogo" id="caixaJogo" tabindex="0"><canvas id="telaJogo" width="480" height="300"></canvas>
+        <div class="hud" id="hud">Moedas 0 / 0<br>0 s</div>
+        <div class="ganhou" id="ganhou"><div><b>Ganhaste!</b><span id="ganhouTxt"></span><br><small>Carrega em R para jogar outra vez</small></div></div>
+        <div class="comeca" id="comeca">Clica aqui para jogar</div>
+      </div>
+      <div class="setas" aria-label="Controlos de toque">
+        <span></span><button data-k="0" aria-label="Andar">▲</button><span></span>
+        <button data-k="2" aria-label="Rodar à esquerda">◀</button><button data-k="1" aria-label="Recuar">▼</button><button data-k="3" aria-label="Rodar à direita">▶</button>
+      </div>
+    </div>
+    <div class="side">
+      <h2>Labirinto 3D</h2>
+      <p>Um jogo 3D <b>sem nenhuma biblioteca de 3D</b>. Para cada uma das 480 colunas do ecrã, o C++ lança um "raio" pelo mapa até bater numa parede: quanto mais longe, mais baixa a parede. É o <b>ray casting</b> do Wolfenstein 3D (1992).</p>
+      <div class="teclas">
+        <kbd>W / ▲</kbd><span>andar</span><kbd>A D / ◀ ▶</kbd><span>rodar</span>
+        <kbd>Q / E</kbd><span>passo de lado</span><kbd>R</kbd><span>recomeçar</span>
+      </div>
+      <div class="facts">
+        <div><b>144 000</b><span>pixéis por imagem</span></div>
+        <div><b>~60</b><span>imagens por segundo</span></div>
+        <div><b>0</b><span>bibliotecas usadas</span></div>
+      </div>
+      <p><b>Altera o código mais abaixo:</b> muda o campo de visão, a velocidade, o nevoeiro, ou desenha o teu próprio labirinto no mapa.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+.codigo{background:#0b0c0e;border-top:1px solid var(--line)}
+.codigo .topo{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.codigo h2{font-size:26px}
+.acoes{display:flex;flex-wrap:wrap;gap:8px}
+#btnCompilar{background:var(--green);color:#06210f;border:0;font-size:17px;padding:0 22px}
+#btnCompilar:disabled{opacity:.6;cursor:wait}
+.ed{position:relative;height:540px;border:1px solid var(--line);border-radius:12px;background:#141518;overflow:hidden}
+.ed pre,.ed textarea{position:absolute;inset:0;margin:0;padding:16px;font:15px/1.5 "JetBrains Mono",monospace;white-space:pre;tab-size:4;overflow:auto;border:0;letter-spacing:0}
+.ed pre{color:#d6d3cc;pointer-events:none}
+.ed textarea{background:transparent;color:transparent;caret-color:#fff;resize:none;outline:none;width:100%}
+.ed textarea::selection{background:rgba(251,110,82,.35);color:transparent}
+.ed.so-ler textarea{cursor:default}
+.k{color:#ff8a72}.s{color:#7fd69a}.c{color:#7b8089;font-style:italic}.n{color:#73b8e8}.t{color:#f0c060}
+.consola{margin-top:12px;background:#000;border:1px solid var(--line);border-radius:12px;padding:12px 16px;font:14px/1.5 "JetBrains Mono",monospace;white-space:pre-wrap;min-height:48px;color:#cfd2d6}
+.consola .ok{color:var(--green)}.consola .mau{color:#ff6b57}
+.dicas{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin:0 0 14px}
+.dica{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.dica b{display:block;font-family:"Space Grotesk";font-size:17px;margin-bottom:4px}
+.dica code{font:13px "JetBrains Mono",monospace;color:#ffb3a5}
+.dica code.novo{color:#7fd69a}
+.dica .bts{display:flex;gap:8px;margin-top:8px}.dica button{min-height:38px;font-size:14px;padding:0 12px}
+.aviso{background:#1d1a12;border:1px solid #4a3d1c;color:#f0d9a0;border-radius:12px;padding:12px 16px;margin-bottom:14px}
+</style>
+<section class="band codigo" id="codigo">
+  <div class="wrap">
+    <div class="topo"><h2 id="codTitulo">O código C++</h2>
+      <div class="acoes"><button id="btnCompilar">▶ Compilar e correr</button><button id="btnRepor">Repor original</button><button id="btnCopiar">Copiar código</button></div></div>
+    <div class="aviso" id="avisoOS" hidden>Este código é só para ler. O sistema operativo precisa de um compilador para processadores x86, que não corre dentro do navegador. Para alterar e recompilar ao vivo, usa o <b>semáforo</b> ou o <b>fractal</b>.</div>
+    <div class="dicas" id="dicas"></div>
+    <div class="ed" id="ed"><pre aria-hidden="true"><code id="cod"></code></pre><textarea id="txt" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Código C++"></textarea></div>
+    <div class="consola" id="consola">Altera o código e carrega em <b>Compilar e correr</b> (ou Ctrl+Enter). O compilador Clang descarrega na primeira vez (cerca de 27 MB).</div>
+  </div>
+</section>
+
+<style>
+.onde{background:var(--panel)}
+.onde h2{font-size:clamp(28px,3.5vw,40px);margin-bottom:16px}
+.lista{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.lista div{border-left:4px solid var(--red);padding:6px 0 6px 14px}
+.lista b{display:block;font-family:"Space Grotesk";font-size:19px}
+.lista span{color:var(--dim);font-size:15px}
+footer{padding:20px max(4vw,16px);color:#7b8089;font-size:13px;text-align:center}
+</style>
+<section class="band onde">
+  <div class="wrap">
+    <h2>Onde o C++ trabalha todos os dias</h2>
+    <div class="lista">
+      <div><b>Navegadores</b><span>Chrome e Firefox têm o motor escrito em C++</span></div>
+      <div><b>Jogos</b><span>Unreal Engine e a maioria dos jogos grandes</span></div>
+      <div><b>Inteligência artificial</b><span>o núcleo do PyTorch e do TensorFlow</span></div>
+      <div><b>Aparelhos</b><span>Arduino, ESP32, carros, drones, equipamento médico</span></div>
+      <div><b>Programas pesados</b><span>Photoshop, bases de dados como o MySQL</span></div>
+      <div><b>Sistemas operativos</b><span>partes do Windows, macOS e Android</span></div>
+    </div>
+  </div>
+</section>
+<footer>Academia ECOAI · Introdução à Programação com C++ · Emulador: v86 (BSD-2-Clause) · BIOS: SeaBIOS (LGPL) · Compilador: Clang/LLVM via YoWASP (Apache 2.0)</footer>
+
+<script src="libv86.js"></script>
+<script src="binarios.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+
+// ---------- realce de sintaxe C++ ----------
+const KW = new Set('int char bool void const static class struct enum public private return if else while for do switch case break continue true false unsigned long double typedef extern inline volatile asm sizeof'.split(' '));
+const TIPOS = new Set('u8 u16 u32 u64 Ecra Teclado Serie Semaforo Estado Cor InfoMultiboot'.split(' '));
+function realce(src){
+  const re=/(\/\/[^\n]*)|("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|(\b0x[0-9A-Fa-f]+\b|\b\d+(?:\.\d+)?u?\b)|([A-Za-z_]\w*)|([\s\S])/g;
+  let out='',m;
+  while((m=re.exec(src))){
+    if(m[1]) out+='<span class="c">'+esc(m[1])+'</span>';
+    else if(m[2]) out+='<span class="s">'+esc(m[2])+'</span>';
+    else if(m[3]) out+='<span class="n">'+m[3]+'</span>';
+    else if(m[4]) out+=KW.has(m[4])?'<span class="k">'+m[4]+'</span>':TIPOS.has(m[4])?'<span class="t">'+m[4]+'</span>':m[4];
+    else out+=esc(m[5]);
+  }
+  return out;
+}
+const fontes={os:['src/kernel.txt','kernel.cpp · o sistema operativo'],semaforo:['src/semaforo.txt','semaforo.cpp · o sistema embebido'],fractal:['src/mandelbrot.txt','mandelbrot.cpp · o fractal'],jogo:['src/jogo3d.txt','jogo3d.cpp · o jogo 3D']};
+const originais={}, editados={};
+const DICAS={
+ semaforo:[
+  ['Amarelo mais longo','if (t > 2000) mudar(VERMELHO_TODOS, agora);','if (t > 5000) mudar(VERMELHO_TODOS, agora);'],
+  ['Semáforo automático, sem botão','if (pedido && t > 3000)','if (t > 3000)'],
+  ['Bip mais rápido','digitalWrite(BESOURO, (t / 250) % 2);','digitalWrite(BESOURO, (t / 80) % 2);'],
+  ['Erro de propósito: tirar um ;','luzes(0, 1, 0, 1, 0);','luzes(0, 1, 0, 1, 0)']],
+ fractal:[
+  ['Outro fractal: o "Tricorn"','zi = 2 * zr * zi + ci;','zi = -2 * zr * zi + ci;'],
+  ['Outras cores','int r = (int)(9 * (1 - t) * t * t * t * 255);','int r = (int)(2 * (1 - t) * t * 255);'],
+  ['Mais rápido, menos detalhe','while (n < maximo && zr * zr + zi * zi < 4.0) {','while (n < maximo / 4 && zr * zr + zi * zi < 4.0) {'],
+  ['Erro de propósito: variável que não existe','contas += n;','contas += m;']],
+ jogo:[
+  ['Olho de peixe','const double CAMPO_VISAO = 0.66;','const double CAMPO_VISAO = 1.4;'],
+  ['Correr como o Flash','const double VELOCIDADE  = 3.0;','const double VELOCIDADE  = 9.0;'],
+  ['Nevoeiro denso','const double NEVOEIRO    = 0.035;','const double NEVOEIRO    = 0.4;'],
+  ['Redesenhar o mapa: uma fila de moedas','"#S..o#.....o...#",','"#Soooo#oooooooo#",']]
+};
+const ed=$('txt');
+function pintar(){ $('cod').innerHTML=realce(ed.value)+'\n'; sincronizar(); }
+function sincronizar(){ const pre=ed.previousElementSibling; pre.scrollTop=ed.scrollTop; pre.scrollLeft=ed.scrollLeft; }
+ed.addEventListener('input',()=>{ editados[vistaActual]=ed.value; pintar(); });
+ed.addEventListener('scroll',sincronizar);
+ed.addEventListener('focus',()=>{ if(vistaActual!=='os') prepararCompilador(); });
+ed.addEventListener('keydown',e=>{
+  if(e.key==='Tab'&&!ed.readOnly){ e.preventDefault(); ed.setRangeText('    ',ed.selectionStart,ed.selectionEnd,'end'); ed.dispatchEvent(new Event('input')); }
+  if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){ e.preventDefault(); compilar(); }
+});
+function mostrarDicas(v){
+  const d=DICAS[v]||[];
+  $('dicas').innerHTML=d.map(([titulo,de,para],i)=>`<div class="dica"><b>${esc(titulo)}</b>Procura <code>${esc(de)}</code><br>e muda para <code class="novo">${esc(para)}</code><div class="bts"><button data-i="${i}" data-a="ver">Mostrar no código</button><button data-i="${i}" data-a="aplicar">Aplicar</button></div></div>`).join('');
+}
+$('dicas').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b) return;
+  const [,de,para]=DICAS[vistaActual][+b.dataset.i];
+  const i=ed.value.indexOf(de);
+  if(i<0){ escreverConsola('Esse texto já não está no código (talvez já tenha sido alterado). Usa "Repor original".','mau'); return; }
+  if(b.dataset.a==='aplicar'){ ed.focus(); ed.setSelectionRange(i,i+de.length); ed.setRangeText(para,i,i+de.length,'select'); ed.dispatchEvent(new Event('input')); }
+  else { ed.focus(); ed.setSelectionRange(i,i+de.length); }
+  const linha=ed.value.slice(0,i).split('\n').length; ed.scrollTop=Math.max(0,(linha-6)*22.5); sincronizar();
+});
+async function mostrarCodigo(v){
+  const [url,titulo]=fontes[v]; $('codTitulo').textContent=titulo;
+  const so=v==='os'; ed.readOnly=so; $('ed').classList.toggle('so-ler',so); $('avisoOS').hidden=!so;
+  $('btnCompilar').hidden=so; $('btnRepor').hidden=so; mostrarDicas(v);
+  try{ if(!originais[v]) originais[v]=await (await fetch(url)).text(); }
+  catch(e){ originais[v]='// Não foi possível carregar o código.'; }
+  if(v!==vistaActual) return;
+  ed.value=editados[v]??originais[v]; ed.scrollTop=0; pintar();
+}
+$('btnRepor').addEventListener('click',()=>{ delete editados[vistaActual]; ed.value=originais[vistaActual]; pintar(); compilar(); });
+$('btnCopiar').addEventListener('click',async()=>{
+  try{ await navigator.clipboard.writeText(ed.value); $('btnCopiar').textContent='Copiado ✓'; }
+  catch(e){ $('btnCopiar').textContent='Seleccione e copie à mão'; }
+  setTimeout(()=>$('btnCopiar').textContent='Copiar código',2000);
+});
+function escreverConsola(texto,classe){ $('consola').innerHTML=classe?`<span class="${classe}">${esc(texto)}</span>`:esc(texto); }
+
+// ---------- compilador Clang dentro do navegador ----------
+const fetchOriginal=window.fetch.bind(window);
+const COMPRIMIDOS={'llvm.core.wasm':['clang/llvm-core.gz.wasm','application/wasm',22500583],'llvm-resources.tar':['clang/llvm-resources.gz.wasm','application/x-tar',4246570]};
+const recebido={}; const TOTAL=22500583+4246570;
+window.fetch=async(url,opt)=>{
+  const u=String(url&&url.url?url.url:url);
+  for(const k in COMPRIMIDOS){
+    if(u.endsWith('/'+k)){
+      const [ficheiro,tipo]=COMPRIMIDOS[k];
+      const r=await fetchOriginal(ficheiro); if(!r.ok) throw new Error('falhou '+ficheiro);
+      recebido[k]=0;
+      const contar=new TransformStream({transform(chunk,c){ recebido[k]+=chunk.byteLength; progresso(); c.enqueue(chunk); }});
+      return new Response(r.body.pipeThrough(contar).pipeThrough(new DecompressionStream('gzip')),{headers:{'content-type':tipo}});
+    }
+  }
+  return fetchOriginal(url,opt);
+};
+function progresso(){ const n=Object.values(recebido).reduce((a,b)=>a+b,0); if(!clangPronto) escreverConsola('A descarregar o compilador Clang… '+Math.min(100,Math.round(100*n/TOTAL))+'% ('+(n/1048576).toFixed(1)+' de '+(TOTAL/1048576).toFixed(0)+' MB)'); }
+let clangPromessa=null, clangPronto=false;
+function prepararCompilador(){
+  if(!clangPromessa){
+    escreverConsola('A preparar o compilador Clang…');
+    clangPromessa=import('./clang/bundle.js').then(async m=>{
+      await m.runClang(['clang++','--version'],{},{stdout:()=>{},stderr:()=>{}});
+      clangPronto=true; escreverConsola('Compilador Clang pronto. Altera o código e carrega em Compilar e correr.','ok');
+      return m;
+    }).catch(e=>{ clangPromessa=null; escreverConsola('Não foi possível carregar o compilador: '+e.message,'mau'); throw e; });
+  }
+  return clangPromessa;
+}
+const EXPORTS={semaforo:['loop','carregarBotao','travessias','estado'],fractal:['imagem','largura','altura','desenhar'],jogo:['reiniciar','frame','tecla','imagem','largura','altura','apanhadas','total','segundos','venceu']};
+const FICHEIROS={semaforo:'semaforo.cpp',fractal:'mandelbrot.cpp',jogo:'jogo3d.cpp'};
+let aCompilar=false;
+async function compilar(){
+  const v=vistaActual; if(v==='os'||aCompilar) return;
+  aCompilar=true; $('btnCompilar').disabled=true; $('btnCompilar').textContent='A compilar…';
+  try{
+    const clang=await prepararCompilador();
+    const nome=FICHEIROS[v];
+    escreverConsola('$ clang++ -O2 '+nome+'  …a compilar');
+    const args=['clang++','-std=c++17','-O2','-nostdlib','-fno-exceptions','-fno-rtti','-Wl,--no-entry','-Wl,--allow-undefined',...EXPORTS[v].map(x=>'-Wl,--export='+x),nome,'-o','programa.wasm'];
+    let erros=''; const dec=new TextDecoder(); const t=performance.now();
+    let saida;
+    try{ saida=await clang.runClang(args,{[nome]:ed.value},{stdout:b=>{ if(b) erros+=dec.decode(b); },stderr:b=>{ if(b) erros+=dec.decode(b); },decodeASCII:false}); }
+    catch(e){ $('consola').innerHTML='<span class="mau">✗ O compilador encontrou erros:</span>\n'+esc(erros||e.message); return; }
+    const ms=performance.now()-t, bytes=saida['programa.wasm'];
+    if(v==='semaforo') await carregarSemaforo(bytes); else if(v==='jogo') await carregarJogo(bytes); else await carregarFractal(bytes);
+    $('consola').innerHTML=`<span class="ok">✓ Compilado em ${(ms/1000).toLocaleString('pt-PT',{maximumFractionDigits:1})} s · ${bytes.length} bytes de código máquina WebAssembly. O simulador já está a correr a nova versão.</span>`+(erros?'\n'+esc(erros):'');
+    $('v-'+v).scrollIntoView({behavior:'smooth',block:'start'});
+  }catch(e){ $('consola').innerHTML='<span class="mau">✗ '+esc(e.message)+'</span>'; }
+  finally{ aCompilar=false; $('btnCompilar').disabled=false; $('btnCompilar').textContent='▶ Compilar e correr'; }
+}
+$('btnCompilar').addEventListener('click',compilar);
+
+// ---------- navegação ----------
+const vistas=['os','semaforo','fractal','jogo']; let vistaActual='';
+function irPara(){
+  const v=vistas.includes(location.hash.slice(1))?location.hash.slice(1):'os';
+  vistaActual=v;
+  vistas.forEach(x=>$('v-'+x).classList.toggle('on',x===v));
+  document.querySelectorAll('nav a:not(#btnEcra)').forEach(a=>{ if(a.getAttribute('href')==='#'+v) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current'); });
+  if(pc) { try{ pc.keyboard_set_enabled(v==='os'); }catch(e){} }
+  if(v==='fractal' && !fractalPronto) iniciarFractal();
+  if(v==='jogo') iniciarJogo();
+  mostrarCodigo(v);
+  if(v!=='os' && clangPromessa===null && ed===document.activeElement) prepararCompilador();
+}
+
+// ---------- 1. sistema operativo ----------
+let pc=null;
+const COMANDOS=['ajuda','sobre','hora','calc 125 * 48','tabuada 9','primos 100','cpu','memoria','arcoiris','adivinha','limpar'];
+$('chips').innerHTML=COMANDOS.map(c=>'<button data-c="'+esc(c)+'">'+esc(c)+'</button>').join('');
+$('chips').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b||!pc) return;
+  const txt=b.dataset.c+'\n'; let i=0;
+  (function escreve(){ if(i<txt.length){ pc.keyboard_send_text(txt[i++]); setTimeout(escreve,55); } })();
+});
+function bin(k){ const t=atob(window.BINARIOS[k]); const u=new Uint8Array(t.length); for(let i=0;i<t.length;i++) u[i]=t.charCodeAt(i); return u.buffer; }
+function ajustarEcra(){ const t=$('tela'); $('ecra').style.transform='scale('+(t.clientWidth/768)+')'; }
+const roEcra=new ResizeObserver(ajustarEcra); roEcra.observe($('tela'));
+$('btnLigar').addEventListener('click',()=>{
+  if(pc) return;
+  $('btnLigar').disabled=true; $('estadoLigar').textContent='A carregar o PC virtual…';
+  pc=new V86({
+    wasm_path:'v86.wasm', memory_size:64*1024*1024, vga_memory_size:2*1024*1024,
+    bios:{buffer:bin('seabios')}, vga_bios:{buffer:bin('vgabios')}, multiboot:{buffer:bin('os')},
+    screen_container:$('ecra'), autostart:true, disable_speaker:true
+  });
+  pc.add_listener('download-progress',p=>{ if(p.total) $('estadoLigar').textContent='A carregar… '+Math.round(100*p.loaded/p.total)+'%'; });
+  pc.add_listener('emulator-started',()=>{ $('ligar').remove(); });
+});
+$('tela').addEventListener('click',()=>{ if(pc) try{ pc.keyboard_set_enabled(true); }catch(e){} });
+
+// ---------- 2. semáforo embebido ----------
+const NS='http://www.w3.org/2000/svg';
+const rua=$('rua');
+rua.innerHTML=`
+ <rect width="900" height="520" fill="#22252a"/>
+ <rect y="0" width="900" height="150" fill="#3a3f46"/><rect y="370" width="900" height="150" fill="#3a3f46"/>
+ <rect y="150" width="900" height="220" fill="#2b2e33"/>
+ <g fill="#555b63">${Array.from({length:18},(_,i)=>`<rect x="${i*52+10}" y="256" width="30" height="8" rx="2"/>`).join('')}</g>
+ <g fill="#e9e6df">${Array.from({length:7},(_,i)=>`<rect x="430" y="${160+i*30}" width="70" height="16"/>`).join('')}</g>
+ <rect x="410" y="270" width="8" height="96" fill="#e9e6df"/>
+ <g id="carros"></g>
+ <g id="peoes"></g>
+ <g transform="translate(330,20)">
+  <rect x="26" y="96" width="8" height="40" fill="#555"/>
+  <rect width="60" height="104" rx="12" fill="#0d0e10" stroke="#444"/>
+  <circle id="lv" cx="30" cy="20" r="13" fill="#3a1410"/><circle id="la" cx="30" cy="52" r="13" fill="#3a2a0a"/><circle id="lg" cx="30" cy="84" r="13" fill="#0e2a18"/>
+  <text x="70" y="56" fill="#a9adb5" font-size="14" font-family="Inter">carros</text>
+ </g>
+ <g transform="translate(560,392)">
+  <rect width="56" height="96" rx="10" fill="#0d0e10" stroke="#444"/>
+  <g id="pv" fill="#3a1410"><circle cx="28" cy="16" r="7"/><rect x="20" y="25" width="16" height="20" rx="4"/></g>
+  <g id="pg" fill="#0e2a18"><circle cx="28" cy="56" r="7"/><rect x="20" y="65" width="16" height="20" rx="4"/></g>
+  <rect x="68" y="10" width="64" height="76" rx="8" fill="#0a0a0a" stroke="#444"/>
+  <text id="num" x="100" y="72" text-anchor="middle" font-size="60" font-family="JetBrains Mono" font-weight="700" fill="#2a0c08">8</text>
+  <circle id="buz" cx="160" cy="48" r="14" fill="#1d1f23" stroke="#555"/>
+  <text x="142" y="84" fill="#a9adb5" font-size="12" font-family="Inter">bip</text>
+  <rect x="190" y="26" width="44" height="44" rx="8" fill="#e9e6df"/><circle id="botaoSvg" cx="212" cy="48" r="13" fill="#e5432c"/>
+ </g>`;
+const PINOS=[[2,'CARRO_VERMELHO','#ff3b2f'],[3,'CARRO_AMARELO','#ffb020'],[4,'CARRO_VERDE','#2bd46b'],[5,'PEAO_VERMELHO','#ff3b2f'],[6,'PEAO_VERDE','#2bd46b'],[7,'BESOURO','#4aa3d8']];
+$('pinos').insertAdjacentHTML('beforeend',PINOS.map(([p,n])=>`<div class="pino"><span class="led" id="led${p}"></span>D${p} · ${n}<span class="v" id="val${p}">0</span></div>`).join(''));
+const pinos={}; let numero=-1; let somLigado=false, ctxAudio=null, buzAntes=0;
+const COR_ON={2:'#ff3b2f',3:'#ffb020',4:'#2bd46b',5:'#ff3b2f',6:'#2bd46b',7:'#4aa3d8'};
+function bip(){ if(!somLigado||!ctxAudio) return; const o=ctxAudio.createOscillator(),g=ctxAudio.createGain(); o.frequency.value=1800; g.gain.value=.05; o.connect(g).connect(ctxAudio.destination); o.start(); o.stop(ctxAudio.currentTime+.05); }
+const placa={ env:{ digitalWrite:(p,v)=>{ pinos[p]=v; }, mostrarNumero:n=>{ numero=n; } } };
+const ESTADOS=['VERDE_CARROS','AMARELO_CARROS','VERMELHO_TODOS','VERDE_PEOES','PEOES_PISCA'];
+const carros=[0,1,2,3].map(i=>({x:-140-i*260,v:2.6+i*.25,cor:['#e5432c','#4aa3d8','#e9e6df','#ffb020'][i]}));
+const peoes=[{y:120,x:452,a:false},{y:110,x:478,a:false}];
+function desenharCarros(verdeCarros){
+  const PARAGEM=395;
+  carros.sort((a,b)=>b.x-a.x);
+  carros.forEach((c,i)=>{
+    const frente=c.x+110; let alvo=Infinity;
+    if(!verdeCarros && frente<=PARAGEM+2) alvo=PARAGEM;
+    const seguinte=carros[i-1]; if(seguinte && seguinte.x>c.x) alvo=Math.min(alvo,seguinte.x-24);
+    let nx=c.x+c.v; if(nx+110>alvo) nx=Math.max(c.x,alvo-110);
+    c.x=nx; if(c.x>920){ c.x=Math.min(-150,...carros.map(k=>k.x))-120-Math.random()*200; }
+  });
+  $('carros').innerHTML=carros.map(c=>`<g transform="translate(${c.x.toFixed(1)},282)"><rect width="110" height="52" rx="12" fill="${c.cor}"/><rect x="62" y="7" width="30" height="38" rx="5" fill="#1b2330" opacity=".85"/><rect x="14" y="9" width="22" height="34" rx="4" fill="#1b2330" opacity=".6"/><rect x="104" y="6" width="6" height="10" fill="#fff6c8"/><rect x="104" y="36" width="6" height="10" fill="#fff6c8"/></g>`).join('');
+}
+function desenharPeoes(verde){
+  peoes.forEach((p,i)=>{
+    if(verde && !p.a && p.y<=130){ p.a=true; }
+    if(p.a){ p.y+=1.5+i*.3; if(p.y>400){ p.y=400; p.a=false; } }
+    else if(!verde && p.y>=400){ p.y=400; }
+  });
+  if(!verde) peoes.forEach(p=>{ if(!p.a && p.y>=400) { p.esperar=(p.esperar||0)+1; if(p.esperar>200){ p.y=110+Math.random()*20; p.esperar=0; } } });
+  $('peoes').innerHTML=peoes.map((p,i)=>`<g transform="translate(${p.x},${p.y.toFixed(1)})"><circle r="11" fill="${i?'#fb6e52':'#9fd8b4'}"/><circle r="6" fill="#2b2e33" opacity=".5"/></g>`).join('');
+}
+let semaforo=null, t0=performance.now(), cicloActivo=false;
+async function carregarSemaforo(bytes){
+  const r=await WebAssembly.instantiate(bytes,placa);
+  for(const k in pinos) pinos[k]=0; numero=-1;
+  semaforo=r.instance.exports; t0=performance.now();
+  if(!cicloActivo){ cicloActivo=true; requestAnimationFrame(ciclo); }
+}
+fetch('semaforo.wasm').then(r=>r.arrayBuffer()).then(carregarSemaforo);
+function ciclo(){
+  const agora=Math.floor(performance.now()-t0);
+  try{ semaforo.loop(agora); }catch(e){ escreverConsola('O programa parou com um erro: '+e.message,'mau'); cicloActivo=false; return; }
+  const on=(id,p,cOn,cOff)=>$(id).setAttribute('fill',pinos[p]?cOn:cOff);
+  on('lv',2,'#ff3b2f','#3a1410'); on('la',3,'#ffb020','#3a2a0a'); on('lg',4,'#2bd46b','#0e2a18');
+  on('pv',5,'#ff3b2f','#3a1410'); on('pg',6,'#2bd46b','#0e2a18'); on('buz',7,'#4aa3d8','#1d1f23');
+  $('num').textContent=numero>=0?numero:'8'; $('num').setAttribute('fill',numero>=0?'#2bd46b':'#1a2a20');
+  for(const [p] of PINOS){ $('led'+p).style.background=pinos[p]?COR_ON[p]:''; $('led'+p).style.boxShadow=pinos[p]?'0 0 10px '+COR_ON[p]:''; $('val'+p).textContent=pinos[p]?'HIGH':'LOW'; }
+  if(pinos[7] && !buzAntes) bip(); buzAntes=pinos[7];
+  $('estadoSem').textContent='estado = '+(ESTADOS[semaforo.estado()]??semaforo.estado());
+  $('trav').textContent=semaforo.travessias();
+  if(vistaActual==='semaforo'){ desenharCarros(!!pinos[4]); desenharPeoes(!!pinos[6]); }
+  requestAnimationFrame(ciclo);
+}
+function carregar(){ if(semaforo){ semaforo.carregarBotao(); $('botaoSvg').setAttribute('fill','#ffd0c8'); setTimeout(()=>$('botaoSvg').setAttribute('fill','#e5432c'),200); } }
+$('btnPeao').addEventListener('click',carregar);
+rua.addEventListener('click',carregar);
+$('btnSom').addEventListener('click',()=>{
+  somLigado=!somLigado; $('btnSom').textContent='Som: '+(somLigado?'ligado':'desligado');
+  try{ if(!ctxAudio) ctxAudio=new AudioContext(); ctxAudio.resume(); }catch(e){ somLigado=false; }
+});
+
+// ---------- 3. fractal ----------
+let fr=null, fractalPronto=false;
+const vista={cx:-0.6,cy:0,escala:3.4/960,zoom:1};
+const ctx2=$('tela2').getContext('2d');
+async function iniciarFractal(){
+  fractalPronto=true;
+  await carregarFractal(await (await fetch('mandelbrot.wasm')).arrayBuffer());
+}
+async function carregarFractal(bytes){
+  const r=await WebAssembly.instantiate(bytes,{env:{}});
+  fr=r.instance.exports; fractalPronto=true; desenharFractal();
+}
+function desenharFractal(){
+  if(!fr) return;
+  $('calc').textContent='a calcular…';
+  requestAnimationFrame(()=>setTimeout(()=>{
+    const it=+$('iter').value, t=performance.now();
+    const contas=Number(fr.desenhar(vista.cx,vista.cy,vista.escala,it));
+    const ms=performance.now()-t;
+    const img=new ImageData(new Uint8ClampedArray(fr.memory.buffer,fr.imagem(),fr.largura()*fr.altura()*4),fr.largura(),fr.altura());
+    ctx2.putImageData(img,0,0);
+    $('milhoes').textContent=(contas/1e6).toLocaleString('pt-PT',{maximumFractionDigits:0})+' milhões';
+    $('tempo').textContent='de contas em '+Math.round(ms).toLocaleString('pt-PT')+' ms ('+(contas/ms/1e3).toLocaleString('pt-PT',{maximumFractionDigits:0})+' milhões por segundo)';
+    $('calc').textContent=Math.round(ms)+' ms';
+    $('zoom').textContent=vista.zoom>=1e6?(vista.zoom/1e6).toLocaleString('pt-PT',{maximumFractionDigits:1})+' milhões ×':Math.round(vista.zoom).toLocaleString('pt-PT')+'×';
+  },0));
+}
+$('fig').addEventListener('click',e=>{
+  const r=$('fig').getBoundingClientRect();
+  const px=(e.clientX-r.left)/r.width*960, py=(e.clientY-r.top)/r.height*600;
+  vista.cx+= (px-480)*vista.escala; vista.cy+=(py-300)*vista.escala;
+  vista.escala/=3; vista.zoom*=3; desenharFractal();
+});
+function ir(cx,cy,largura){ vista.cx=cx; vista.cy=cy; vista.escala=largura/960; vista.zoom=3.4/largura; desenharFractal(); }
+$('btnVoltar').addEventListener('click',()=>{ vista.escala*=3; vista.zoom/=3; desenharFractal(); });
+$('btnInicio').addEventListener('click',()=>ir(-0.6,0,3.4));
+$('btnCavalo').addEventListener('click',()=>{ $('iter').value=1000; $('iterV').textContent=1000; ir(-0.7453,0.1127,0.0065); });
+$('btnElefante').addEventListener('click',()=>{ $('iter').value=800; $('iterV').textContent=800; ir(0.2822,0.0101,0.012); });
+$('iter').addEventListener('input',()=>{ $('iterV').textContent=$('iter').value; });
+$('iter').addEventListener('change',desenharFractal);
+
+
+// ---------- 4. jogo 3D ----------
+let jg=null, jogoPedido=false, ultimo=0, ctxJogo=$('telaJogo').getContext('2d'), imgJogo=null;
+async function iniciarJogo(){ if(jogoPedido) return; jogoPedido=true; await carregarJogo(await (await fetch('jogo3d.wasm')).arrayBuffer()); requestAnimationFrame(cicloJogo); }
+async function carregarJogo(bytes){
+  const r=await WebAssembly.instantiate(bytes,{env:{}});
+  jg=r.instance.exports; jg.reiniciar();
+  const w=jg.largura(), h=jg.altura(); $('telaJogo').width=w; $('telaJogo').height=h;
+  imgJogo=null; $('caixaJogo').focus({preventScroll:true});
+}
+function cicloJogo(t){
+  requestAnimationFrame(cicloJogo);
+  if(!jg || vistaActual!=='jogo'){ ultimo=t; return; }
+  const dt=Math.min(100,t-(ultimo||t)); ultimo=t;
+  try{ jg.frame(Math.round(dt)); }catch(e){ escreverConsola('O jogo parou com um erro: '+e.message,'mau'); jg=null; return; }
+  const w=jg.largura(), h=jg.altura();
+  imgJogo=new ImageData(new Uint8ClampedArray(jg.memory.buffer,jg.imagem(),w*h*4),w,h);
+  ctxJogo.putImageData(imgJogo,0,0);
+  $('hud').innerHTML='Moedas '+jg.apanhadas()+' / '+jg.total()+'<br>'+jg.segundos()+' s';
+  const ganhou=!!jg.venceu(); $('ganhou').classList.toggle('on',ganhou);
+  if(ganhou) $('ganhouTxt').textContent='Apanhaste as '+jg.total()+' moedas em '+jg.segundos()+' segundos.';
+}
+const MAPA_TECLAS={ArrowUp:0,KeyW:0,ArrowDown:1,KeyS:1,ArrowLeft:2,KeyA:2,ArrowRight:3,KeyD:3,KeyQ:4,KeyE:5};
+function teclaJogo(e,premida){
+  if(vistaActual!=='jogo' || e.target===ed || !jg) return;
+  if(e.code==='KeyR' && premida){ jg.reiniciar(); return; }
+  const k=MAPA_TECLAS[e.code]; if(k===undefined) return;
+  e.preventDefault(); jg.tecla(k,premida?1:0); $('comeca').hidden=true;
+}
+window.addEventListener('keydown',e=>teclaJogo(e,true));
+window.addEventListener('keyup',e=>teclaJogo(e,false));
+window.addEventListener('blur',()=>{ if(jg) for(let k=0;k<6;k++) jg.tecla(k,0); });
+$('comeca').addEventListener('click',()=>{ $('comeca').hidden=true; $('caixaJogo').focus({preventScroll:true}); });
+document.querySelectorAll('.setas button').forEach(b=>{
+  const k=+b.dataset.k;
+  b.addEventListener('pointerdown',e=>{ e.preventDefault(); if(jg){ jg.tecla(k,1); $('comeca').hidden=true; } });
+  for(const ev of ['pointerup','pointerleave','pointercancel']) b.addEventListener(ev,()=>{ if(jg) jg.tecla(k,0); });
+});
+
+$('btnEcra').addEventListener('click',e=>{ e.preventDefault(); try{ document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen(); }catch(err){} });
+window.addEventListener('hashchange',irPara);
+irPara();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,67 @@
+// ============================================================
+//  Semaforo inteligente · sistema embebido em C++
+//  O mesmo codigo que se grava num microcontrolador (Arduino/ESP32):
+//  so muda a funcao digitalWrite, que aqui acende LEDs no ecra.
+// ============================================================
+extern "C" void digitalWrite(int pino, int valor);   // fornecido pela "placa"
+extern "C" void mostrarNumero(int n);                // visor de 7 segmentos
+
+const int CARRO_VERMELHO = 2, CARRO_AMARELO = 3, CARRO_VERDE = 4;
+const int PEAO_VERMELHO = 5, PEAO_VERDE = 6, BESOURO = 7;
+
+enum Estado { VERDE_CARROS, AMARELO_CARROS, VERMELHO_TODOS, VERDE_PEOES, PEOES_PISCA };
+
+class Semaforo {
+    Estado estado = VERDE_CARROS;
+    unsigned long inicio = 0;      // quando entrou no estado actual (ms)
+    bool pedido = false;           // alguem carregou no botao?
+    int travessias = 0;
+
+    void luzes(int cv, int ca, int cvd, int pv, int pvd) {
+        digitalWrite(CARRO_VERMELHO, cv); digitalWrite(CARRO_AMARELO, ca); digitalWrite(CARRO_VERDE, cvd);
+        digitalWrite(PEAO_VERMELHO, pv);  digitalWrite(PEAO_VERDE, pvd);
+    }
+    void mudar(Estado novo, unsigned long agora) { estado = novo; inicio = agora; }
+public:
+    void botao() { pedido = true; }
+    int contarTravessias() const { return travessias; }
+    int estadoActual() const { return estado; }
+
+    void actualizar(unsigned long agora) {
+        unsigned long t = agora - inicio;
+        switch (estado) {
+        case VERDE_CARROS:
+            luzes(0, 0, 1, 1, 0); digitalWrite(BESOURO, 0); mostrarNumero(-1);
+            if (pedido && t > 3000) mudar(AMARELO_CARROS, agora);   // verde minimo de 3 s
+            break;
+        case AMARELO_CARROS:
+            luzes(0, 1, 0, 1, 0);
+            if (t > 2000) mudar(VERMELHO_TODOS, agora);
+            break;
+        case VERMELHO_TODOS:
+            luzes(1, 0, 0, 1, 0);
+            if (t > 1000) { mudar(VERDE_PEOES, agora); pedido = false; }
+            break;
+        case VERDE_PEOES:
+            luzes(1, 0, 0, 0, 1);
+            mostrarNumero(9 - (int)(t / 1000));                      // contagem decrescente
+            digitalWrite(BESOURO, (t / 250) % 2);                    // "bip bip" para cegos
+            if (t > 6000) mudar(PEOES_PISCA, agora);
+            break;
+        case PEOES_PISCA:
+            luzes(1, 0, 0, 0, (t / 300) % 2);                        // verde a piscar
+            mostrarNumero(9 - (int)((t + 6000) / 1000));
+            digitalWrite(BESOURO, (t / 120) % 2);
+            if (t > 3000) { mudar(VERDE_CARROS, agora); travessias++; }
+            break;
+        }
+    }
+};
+
+static Semaforo semaforo;
+
+// funcoes chamadas pela "placa" (o navegador)
+extern "C" void loop(unsigned long millis) { semaforo.actualizar(millis); }
+extern "C" void carregarBotao() { semaforo.botao(); }
+extern "C" int travessias() { return semaforo.contarTravessias(); }
+extern "C" int estado() { return semaforo.estadoActual(); }

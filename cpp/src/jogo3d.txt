@@ -1,0 +1,279 @@
+// ============================================================
+//  LABIRINTO 3D ECOAI - um jogo 3D escrito de raiz em C++
+//  Academia ECOAI - Introducao a Programacao com C++
+//
+//  Sem bibliotecas de 3D: o proprio programa calcula cada pixel
+//  com "ray casting" (a tecnica do Wolfenstein 3D, 1992).
+//  Ate o seno e a raiz quadrada sao calculados por nos.
+//
+//  Objectivo: apanhar todas as moedas do labirinto.
+//  Setas ou W A S D = andar e rodar    Q / E = passo de lado
+// ============================================================
+
+#ifdef _WIN32
+#include <windows.h>      // so no Windows (no navegador nao existe)
+#include <cstring>
+#endif
+
+// ---------------- CONFIGURACAO: experimenta mudar! ----------------
+const double VELOCIDADE  = 3.0;    // casas por segundo
+const double RODAR       = 2.6;    // rotacao (radianos por segundo)
+const double CAMPO_VISAO = 0.66;   // 0.66 = normal; 1.2 = olho de peixe
+const double NEVOEIRO    = 0.035;  // 0 = sem nevoeiro; 0.2 = muito escuro
+
+// O mapa: # tijolo  E parede ECOAI  M madeira  P pedra
+//         o moeda   S partida       . caminho livre
+const char* MAPA[] = {
+    "################",
+    "#S..o#.....o...#",
+    "#.##.#.EEE.##..#",
+    "#.#..o...E..#o.#",
+    "#.#.####.E.##..#",
+    "#o.....#...o...#",
+    "####.#.#####.MM#",
+    "#....#.....#..o#",
+    "#.PP.#.o.#.#.M.#",
+    "#.P..###.#...M.#",
+    "#o.....o.#.o...#",
+    "################"
+};
+
+// ---------------- ecra (pixeis) ----------------
+const int LARG = 480, ALT = 300;
+unsigned int pixeis[LARG * ALT];
+double distParede[LARG];               // distancia da parede em cada coluna
+
+#ifdef _WIN32
+unsigned int cor(int r, int g, int b) { return (unsigned)((r << 16) | (g << 8) | b); }               // Windows: 0RGB
+#else
+unsigned int cor(int r, int g, int b) { return 0xFF000000u | (unsigned)((b << 16) | (g << 8) | r); } // navegador: ABGR
+#endif
+
+// escurece uma cor: f = 256 fica igual, f = 0 fica preto
+unsigned int escurecer(unsigned int c, int f) {
+    unsigned a = c & 0xFF000000u;
+    unsigned x = ((c >> 16) & 255) * f >> 8, y = ((c >> 8) & 255) * f >> 8, z = (c & 255) * f >> 8;
+    return a | (x << 16) | (y << 8) | z;
+}
+
+// ---------------- matematica feita por nos ----------------
+const double PI = 3.14159265358979;
+double seno(double x) {                      // serie de Taylor: x - x^3/3! + x^5/5! - ...
+    while (x > PI) x -= 2 * PI;
+    while (x < -PI) x += 2 * PI;
+    double termo = x, soma = x;
+    for (int i = 1; i < 9; i++) { termo *= -x * x / ((2 * i) * (2 * i + 1)); soma += termo; }
+    return soma;
+}
+double cosseno(double x) { return seno(x + PI / 2); }
+double raiz(double x) { return __builtin_sqrt(x); }
+double absoluto(double x) { return x < 0 ? -x : x; }
+unsigned ruido(int x, int y) {               // numero "aleatorio" fixo para cada (x, y)
+    unsigned h = (unsigned)x * 374761393u + (unsigned)y * 668265263u;
+    h = (h ^ (h >> 13)) * 1274126177u;
+    return (h ^ (h >> 16)) & 255;
+}
+
+// ---------------- texturas desenhadas por codigo ----------------
+const int T = 64;
+unsigned int textura[4][T * T];
+
+void criarTexturas() {
+    for (int y = 0; y < T; y++)
+        for (int x = 0; x < T; x++) {
+            int n = (int)ruido(x, y) / 8;
+            // 0: tijolo
+            int fila = y / 16, desloc = (fila % 2) * 16;
+            bool argamassa = (y % 16 < 2) || ((x + desloc) % 32 < 2);
+            textura[0][y * T + x] = argamassa ? cor(150 + n, 145 + n, 135 + n) : cor(160 + n, 60 + n / 2, 42 + n / 2);
+            // 1: parede ECOAI (vermelha com riscas brancas)
+            bool risca = ((x + y) % 16) < 3, moldura = x < 3 || y < 3 || x > T - 4 || y > T - 4;
+            textura[1][y * T + x] = (moldura || risca) ? cor(240, 236, 230) : cor(214 + n, 63, 42);
+            // 2: madeira (tabuas com veios)
+            int veio = (int)(20 * seno(y * 0.35 + (x / 16) * 2.0)) + n;
+            textura[2][y * T + x] = (x % 16 == 0) ? cor(60, 35, 20) : cor(140 + veio, 90 + veio / 2, 45);
+            // 3: pedra
+            int bloco = (int)ruido(x / 21, y / 21) / 4;
+            bool junta = (x % 21 == 0) || (y % 21 == 0);
+            textura[3][y * T + x] = junta ? cor(40, 42, 46) : cor(95 + bloco + n, 100 + bloco + n, 108 + bloco + n);
+        }
+}
+
+// ---------------- o mundo ----------------
+int mapaLarg, mapaAlt;
+char celula(int x, int y) {
+    if (x < 0 || y < 0 || y >= mapaAlt) return '#';
+    const char* linha = MAPA[y];
+    for (int i = 0; i < x; i++) if (!linha[i]) return '#';    // linha mais curta: parede
+    return linha[x] ? linha[x] : '#';
+}
+bool parede(char c) { return c == '#' || c == 'E' || c == 'M' || c == 'P'; }
+int qualTextura(char c) { return c == 'E' ? 1 : c == 'M' ? 2 : c == 'P' ? 3 : 0; }
+
+struct Moeda { double x, y; bool apanhada; };
+Moeda moedas[64];
+int numMoedas, contaApanhadas;
+
+double px, py;          // posicao do jogador
+double dx, dy;          // para onde olha
+double cx, cy;          // plano da camara (largura da vista)
+double tempo;           // segundos de jogo
+bool ganhou;
+int teclas[6];          // 0 frente, 1 tras, 2 rodar esq, 3 rodar dir, 4 lado esq, 5 lado dir
+
+extern "C" void reiniciar() {
+    criarTexturas();
+    mapaAlt = (int)(sizeof(MAPA) / sizeof(MAPA[0]));
+    mapaLarg = 0;
+    while (MAPA[0][mapaLarg]) mapaLarg++;
+    numMoedas = contaApanhadas = 0;
+    px = py = 1.5;
+    for (int y = 0; y < mapaAlt; y++)
+        for (int x = 0; x < mapaLarg; x++) {
+            char c = celula(x, y);
+            if (c == 'S') { px = x + 0.5; py = y + 0.5; }
+            if (c == 'o' && numMoedas < 64) { moedas[numMoedas].x = x + 0.5; moedas[numMoedas].y = y + 0.5; moedas[numMoedas].apanhada = false; numMoedas++; }
+        }
+    dx = 1; dy = 0; cx = 0; cy = CAMPO_VISAO;
+    tempo = 0; ganhou = false;
+}
+
+bool livre(double x, double y) {             // o jogador e um quadrado de 0,4 casas
+    const double r = 0.2;
+    return !parede(celula((int)(x - r), (int)(y - r))) && !parede(celula((int)(x + r), (int)(y - r))) &&
+           !parede(celula((int)(x - r), (int)(y + r))) && !parede(celula((int)(x + r), (int)(y + r)));
+}
+
+void mover(double s) {
+    double a = (teclas[3] - teclas[2]) * RODAR * s;               // rodar = girar os vectores
+    if (a != 0) {
+        double c = cosseno(a), sn = seno(a);
+        double ndx = dx * c - dy * sn;  dy = dx * sn + dy * c;  dx = ndx;
+        double ncx = cx * c - cy * sn;  cy = cx * sn + cy * c;  cx = ncx;
+    }
+    double frente = (teclas[0] - teclas[1]) * VELOCIDADE * s;
+    double lado = (teclas[5] - teclas[4]) * VELOCIDADE * s;
+    double nx = px + dx * frente - dy * lado, ny = py + dy * frente + dx * lado;
+    if (livre(nx, py)) px = nx;
+    if (livre(px, ny)) py = ny;
+    for (int i = 0; i < numMoedas; i++) {
+        double ex = moedas[i].x - px, ey = moedas[i].y - py;
+        if (!moedas[i].apanhada && ex * ex + ey * ey < 0.25) { moedas[i].apanhada = true; contaApanhadas++; }
+    }
+    if (!ganhou) tempo += s;
+    if (contaApanhadas == numMoedas && numMoedas > 0) ganhou = true;
+}
+
+// ---------------- desenhar o mundo 3D ----------------
+void desenharParedes() {
+    for (int y = 0; y < ALT; y++) {                               // ceu e chao em degrade
+        int d = y < ALT / 2 ? ALT / 2 - y : y - ALT / 2;
+        unsigned c = y < ALT / 2 ? cor(20 + d / 4, 24 + d / 4, 34 + d / 3) : cor(30 + d / 3, 26 + d / 4, 22 + d / 5);
+        for (int x = 0; x < LARG; x++) pixeis[y * LARG + x] = c;
+    }
+    for (int x = 0; x < LARG; x++) {
+        double camara = 2.0 * x / LARG - 1;                       // -1 (esquerda) a +1 (direita)
+        double rx = dx + cx * camara, ry = dy + cy * camara;      // direccao do raio
+        int mx = (int)px, my = (int)py;
+        double passoX = rx == 0 ? 1e30 : absoluto(1 / rx), passoY = ry == 0 ? 1e30 : absoluto(1 / ry);
+        int sx = rx < 0 ? -1 : 1, sy = ry < 0 ? -1 : 1;
+        double ladoX = rx < 0 ? (px - mx) * passoX : (mx + 1 - px) * passoX;
+        double ladoY = ry < 0 ? (py - my) * passoY : (my + 1 - py) * passoY;
+        int lado = 0;
+        while (!parede(celula(mx, my))) {                         // anda de casa em casa ate bater
+            if (ladoX < ladoY) { ladoX += passoX; mx += sx; lado = 0; }
+            else               { ladoY += passoY; my += sy; lado = 1; }
+        }
+        double dist = lado == 0 ? ladoX - passoX : ladoY - passoY;
+        if (dist < 0.05) dist = 0.05;
+        distParede[x] = dist;
+        int altura = (int)(ALT / dist);
+        int topo = ALT / 2 - altura / 2, fundo = ALT / 2 + altura / 2;
+        double onde = lado == 0 ? py + dist * ry : px + dist * rx;
+        onde -= (int)onde;
+        int tx = (int)(onde * T);
+        if ((lado == 0 && rx > 0) || (lado == 1 && ry < 0)) tx = T - tx - 1;
+        int luz = (int)(256 / (1 + dist * dist * NEVOEIRO));
+        if (lado == 1) luz = luz * 3 / 4;                         // um lado mais escuro: da volume
+        const unsigned* tex = textura[qualTextura(celula(mx, my))];
+        for (int y = topo < 0 ? 0 : topo; y < (fundo > ALT ? ALT : fundo); y++) {
+            int ty = (int)((long long)(y - topo) * T / (altura > 0 ? altura : 1));
+            if (ty > T - 1) ty = T - 1;
+            pixeis[y * LARG + x] = escurecer(tex[ty * T + tx], luz);
+        }
+    }
+}
+
+void desenharMoedas() {
+    int ordem[64], n = 0;
+    double dist[64];
+    for (int i = 0; i < numMoedas; i++) if (!moedas[i].apanhada) {
+        double ex = moedas[i].x - px, ey = moedas[i].y - py;
+        dist[i] = ex * ex + ey * ey;
+        int j = n++;                                              // ordenar: as mais longe primeiro
+        while (j > 0 && dist[ordem[j - 1]] < dist[i]) { ordem[j] = ordem[j - 1]; j--; }
+        ordem[j] = i;
+    }
+    double inv = 1.0 / (cx * dy - dx * cy);
+    for (int k = 0; k < n; k++) {
+        Moeda& m = moedas[ordem[k]];
+        double ex = m.x - px, ey = m.y - py;
+        double tX = inv * (dy * ex - dx * ey), tY = inv * (-cy * ex + cx * ey);   // posicao vista pela camara
+        if (tY <= 0.1) continue;
+        int ecraX = (int)(LARG / 2 * (1 + tX / tY));
+        int tam = (int)(ALT / tY * 0.35);
+        int salto = (int)(ALT / tY * (0.18 + 0.05 * seno(tempo * 4 + k)));      // a moeda flutua
+        int luz = (int)(256 / (1 + tY * tY * NEVOEIRO));
+        double gira = absoluto(cosseno(tempo * 3 + k)) * 0.8 + 0.2;              // e gira
+        for (int sx = -tam / 2; sx < tam / 2; sx++) {
+            int x = ecraX + sx;
+            if (x < 0 || x >= LARG || tY >= distParede[x]) continue;
+            double u = 2.0 * sx / tam / gira;
+            if (u < -1 || u > 1) continue;
+            for (int sy = -tam / 2; sy < tam / 2; sy++) {
+                int y = ALT / 2 + salto + sy;
+                if (y < 0 || y >= ALT) continue;
+                double v = 2.0 * sy / tam, r2 = u * u + v * v;
+                if (r2 > 1) continue;
+                unsigned c = r2 > 0.6 ? cor(200, 140, 20) : (u + v < -0.6 ? cor(255, 245, 180) : cor(250, 196, 40));
+                pixeis[y * LARG + x] = escurecer(c, luz);
+            }
+        }
+    }
+}
+
+void desenharMapa() {                                             // mini-mapa no canto
+    const int C = 5, M = 8;
+    for (int y = 0; y < mapaAlt; y++)
+        for (int x = 0; x < mapaLarg; x++)
+            for (int a = 0; a < C; a++) for (int b = 0; b < C; b++) {
+                unsigned c = parede(celula(x, y)) ? cor(150, 150, 160) : cor(25, 25, 30);
+                pixeis[(M + y * C + a) * LARG + M + x * C + b] = c;
+            }
+    for (int i = 0; i < numMoedas; i++) if (!moedas[i].apanhada)
+        pixeis[(M + (int)(moedas[i].y * C)) * LARG + M + (int)(moedas[i].x * C)] = cor(250, 196, 40);
+    for (int t = 0; t < 6; t++) {
+        int x = M + (int)((px + dx * t * 0.15) * C), y = M + (int)((py + dy * t * 0.15) * C);
+        if (x >= 0 && x < LARG && y >= 0 && y < ALT) pixeis[y * LARG + x] = cor(255, 90, 60);
+    }
+    for (int a = -1; a <= 1; a++) for (int b = -1; b <= 1; b++)
+        pixeis[(M + (int)(py * C) + a) * LARG + M + (int)(px * C) + b] = cor(255, 60, 40);
+}
+
+// ---------------- o que a "plataforma" chama ----------------
+extern "C" void frame(int ms) {             // chamado ~60 vezes por segundo
+    double s = ms / 1000.0;
+    if (s > 0.1) s = 0.1;
+    mover(s);
+    desenharParedes();
+    desenharMoedas();
+    desenharMapa();
+}
+extern "C" void tecla(int qual, int premida) { if (qual >= 0 && qual < 6) teclas[qual] = premida; }
+extern "C" unsigned int* imagem() { return pixeis; }
+extern "C" int largura() { return LARG; }
+extern "C" int altura() { return ALT; }
+extern "C" int apanhadas() { return contaApanhadas; }
+extern "C" int total() { return numMoedas; }
+extern "C" int segundos() { return (int)tempo; }
+extern "C" int venceu() { return ganhou ? 1 : 0; }

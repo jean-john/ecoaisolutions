@@ -1,0 +1,42 @@
+// ============================================================
+//  Fractal de Mandelbrot em C++
+//  Para cada pixel repetimos  z = z*z + c  ate 'z' fugir.
+//  Milhoes de contas por segundo: e aqui que o C++ brilha.
+// ============================================================
+const int LARG = 960, ALT = 600;
+static unsigned int pixeis[LARG * ALT];     // cada pixel: 0xAABBGGRR
+
+static unsigned int cor(int n, int maximo) {
+    if (n >= maximo) return 0xFF000000;      // dentro do conjunto: preto
+    double t = (double)n / maximo;
+    int r = (int)(9 * (1 - t) * t * t * t * 255);
+    int g = (int)(15 * (1 - t) * (1 - t) * t * t * 255);
+    int b = (int)(8.5 * (1 - t) * (1 - t) * (1 - t) * t * 255);
+    return 0xFF000000u | ((unsigned)b << 16) | ((unsigned)g << 8) | (unsigned)r;
+}
+
+extern "C" unsigned int* imagem() { return pixeis; }
+extern "C" int largura() { return LARG; }
+extern "C" int altura() { return ALT; }
+
+// desenha o fractal centrado em (cx, cy); 'escala' = unidades por pixel
+extern "C" long long desenhar(double cx, double cy, double escala, int maximo) {
+    long long contas = 0;
+    for (int y = 0; y < ALT; y++) {
+        double ci = cy + (y - ALT / 2) * escala;
+        for (int x = 0; x < LARG; x++) {
+            double cr = cx + (x - LARG / 2) * escala;
+            double zr = 0, zi = 0;
+            int n = 0;
+            while (n < maximo && zr * zr + zi * zi < 4.0) {
+                double novo = zr * zr - zi * zi + cr;
+                zi = 2 * zr * zi + ci;
+                zr = novo;
+                n++;
+            }
+            contas += n;
+            pixeis[y * LARG + x] = cor(n, maximo);
+        }
+    }
+    return contas;
+}
