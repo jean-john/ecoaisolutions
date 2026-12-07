@@ -129,7 +129,7 @@ nav a[aria-current=page]{background:#fff;color:var(--red);border-color:#fff}
     <div class="side">
       <h2>Semáforo inteligente</h2>
       <p>Um <b>sistema embebido</b> é um pequeno computador dentro de um aparelho: semáforos, micro-ondas, carros, telemóveis. Este é programado em C++ como um Arduino: uma função <b>loop()</b> corre sem parar e decide que luzes acender com <b>digitalWrite()</b>.</p>
-      <p>Carrega no botão dos peões e acompanha a <b>máquina de estados</b>: amarelo, vermelho, verde para peões com contagem e "bip" para cegos.</p>
+      <p>O semáforo muda <b>sozinho</b>, como na rua. É uma <b>máquina de estados</b>: verde, amarelo, vermelho e verde para peões, com contagem e "bip" para cegos. O botão dos peões só encurta a espera dos carros.</p>
       <div class="pinos" id="pinos"><h3>Pinos do microcontrolador</h3></div>
       <p><b>Altera o código mais abaixo</b> e carrega em <b>Compilar e correr</b>: o semáforo passa a obedecer à nova versão.</p>
       <p class="note">Travessias de peões: <b id="trav">0</b>. O mesmo ficheiro .cpp grava-se num Arduino ou ESP32 trocando só as duas funções da "placa".</p>
@@ -299,8 +299,8 @@ const fontes={os:['src/kernel.txt','kernel.cpp · o sistema operativo'],semaforo
 const originais={}, editados={};
 const DICAS={
  semaforo:[
-  ['Amarelo mais longo','if (t > 2000) mudar(VERMELHO_TODOS, agora);','if (t > 5000) mudar(VERMELHO_TODOS, agora);'],
-  ['Semáforo automático, sem botão','if (pedido && t > 3000)','if (t > 3000)'],
+  ['Amarelo mais longo','const unsigned long TEMPO_AMARELO      = 2000;','const unsigned long TEMPO_AMARELO      = 5000;'],
+  ['Verde dos carros mais curto','const unsigned long TEMPO_VERDE_CARROS = 8000;','const unsigned long TEMPO_VERDE_CARROS = 3000;'],
   ['Bip mais rápido','digitalWrite(BESOURO, (t / 250) % 2);','digitalWrite(BESOURO, (t / 80) % 2);'],
   ['Erro de propósito: tirar um ;','luzes(0, 1, 0, 1, 0);','luzes(0, 1, 0, 1, 0)']],
  fractal:[
