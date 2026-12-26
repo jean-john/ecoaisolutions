@@ -2,231 +2,375 @@
 <html lang="pt-MZ">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>ECOAI SOLUTIONS — Engenharia de Software e Soluções Digitais</title>
-<meta name="description" content="ECOAI SOLUTIONS é uma empresa moçambicana de tecnologia em Morrumbene, Inhambane: desenvolvimento de software, sites, redes e suporte informático, dados e formação em programação.">
-<meta property="og:title" content="ECOAI SOLUTIONS — Engenharia de Software e Soluções Digitais">
-<meta property="og:description" content="Software, sites, redes, dados e formação em programação, a partir de Inhambane para todo Moçambique.">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ECOAI SOLUTIONS · Software, sites, redes e formação em Moçambique</title>
+<meta name="description" content="A ECOAI SOLUTIONS é uma empresa moçambicana de tecnologia, com sede em Inhambane. Desenvolvemos software à medida, sites, redes e soluções de dados para escolas, negócios e instituições, e formamos as pessoas que os usam.">
+<meta property="og:title" content="ECOAI SOLUTIONS · Tecnologia feita em Moçambique">
+<meta property="og:description" content="Software à medida, sites, redes, dados e formação em tecnologia, a partir de Inhambane para todo o país.">
 <meta property="og:image" content="ecoai.png">
 <meta property="og:type" content="website">
-<meta name="theme-color" content="#0B1D26">
+<meta name="theme-color" content="#0B2F42">
 <link rel="icon" href="logo-ecoai.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Organization","name":"ECOAI SOLUTIONS","url":"https://ecoaisolutions-mezt.onrender.com/","logo":"https://ecoaisolutions-mezt.onrender.com/logo-ecoai.svg","email":"ecoaisolutionssusa@gmail.com","telephone":"+258843813137","address":{"@type":"PostalAddress","streetAddress":"Bairro de Jogo, Vila de Morrumbene","addressRegion":"Inhambane","addressCountry":"MZ"}}
+</script>
 </head>
-<body class="home">
+<body>
 
-<a class="aviso-curso" href="inscricao.html">
-  <span class="aviso-tag">Novo</span>
-  <span class="aviso-txt">Curso online de C++ · começa a 2 de Novembro</span>
-  <span class="aviso-cta">Inscrever-me →</span>
-</a>
-
-<header class="site-header">
-  <div class="wrap header-inner">
-    <a class="brand" href="#topo" aria-label="ECOAI SOLUTIONS, início">
-      <img src="logo-ecoai.svg" alt="" class="brand-mark" width="40" height="40">
-      <span class="brand-text">ECOAI <span>SOLUTIONS</span></span>
+<header class="topo">
+  <div class="wrap topo-in">
+    <a class="marca" href="#inicio" aria-label="ECOAI SOLUTIONS, início">
+      <img src="logo-ecoai.svg" alt="" width="40" height="40">
+      <b>ECOAI <span>SOLUTIONS</span></b>
     </a>
     <nav class="nav" id="nav" aria-label="Navegação principal">
       <a href="#servicos">Serviços</a>
-      <a href="#processo">Como trabalhamos</a>
-      <a href="#formacao">Formação</a>
-      <a href="#sobre">Sobre</a>
+      <a href="#trabalho">Trabalho feito</a>
+      <a href="#academia">Academia</a>
+      <a href="#sobre">Sobre nós</a>
       <a href="#contacto" class="btn btn-primary btn-sm">Pedir orçamento</a>
     </nav>
-    <button class="nav-toggle" id="navToggle" aria-label="Abrir menu" aria-expanded="false" aria-controls="nav">
-      <span></span><span></span><span></span>
-    </button>
+    <button class="nav-toggle" id="navToggle" aria-label="Abrir menu" aria-expanded="false" aria-controls="nav"><span></span><span></span><span></span></button>
   </div>
 </header>
 
-<main id="topo">
+<main id="inicio">
 
-  <!-- HERO -->
-  <section class="h2-hero">
-    <div class="wrap h2-hero-inner">
-      <div class="h2-copy">
-        <p class="h2-kicker"><span></span>Empresa de tecnologia · Inhambane, Moçambique</p>
-        <h1>Engenharia de software e soluções digitais, feitas em Moçambique.</h1>
-        <p class="h2-sub">Desenvolvemos sistemas, sites e redes para escolas, negócios e instituições, e formamos as pessoas que os vão usar e manter.</p>
+  <!-- ===================== HERO ===================== -->
+  <section class="hero">
+    <div class="wrap hero-in">
+      <div>
+        <p class="hero-local"><i></i>Empresa moçambicana de tecnologia · Inhambane</p>
+        <h1>Software, sites e redes que <em>fazem crescer</em> o teu negócio.</h1>
+        <p class="hero-sub">Desenvolvemos sistemas, sites e redes para escolas, negócios e instituições em todo o país, e formamos as pessoas que os vão usar e manter.</p>
         <div class="hero-cta">
           <a href="#contacto" class="btn btn-primary">Pedir orçamento</a>
-          <a href="#servicos" class="btn btn-ghost">Ver serviços</a>
+          <a href="#servicos" class="btn btn-line">Ver serviços</a>
         </div>
-        <ul class="h2-pontos">
-          <li>Atendimento em português, perto de ti</li>
-          <li>Soluções pensadas para a rede e os recursos locais</li>
-          <li>Suporte depois da entrega</li>
-        </ul>
       </div>
 
-      <figure class="term" aria-label="Resumo dos serviços da ECOAI SOLUTIONS">
-        <div class="term-bar"><span></span><span></span><span></span><b>ecoai — terminal</b></div>
-<pre class="term-body"><span class="t-p">~/ecoai $</span> ecoai servicos --listar
-<span class="t-ok">✓</span> desenvolvimento de software à medida
-<span class="t-ok">✓</span> sites e sistemas web
-<span class="t-ok">✓</span> redes e suporte informático
-<span class="t-ok">✓</span> dados e inteligência artificial
-<span class="t-ok">✓</span> formação em programação
-
-<span class="t-p">~/ecoai $</span> ecoai estado
-<span class="t-k">sede</span>      Morrumbene, Inhambane
-<span class="t-k">alcance</span>   todo o país (online)
-<span class="t-k">pedidos</span>   <span class="t-ok">abertos</span><i class="t-caret" aria-hidden="true"></i></pre>
-      </figure>
+      <svg class="cena" viewBox="0 0 600 520" role="img" aria-labelledby="cenaTit">
+        <title id="cenaTit">Uma palmeira cujas folhas são circuitos, ligada por linhas de dados a uma escola, uma loja e um lodge na praia, com um barco à vela no mar.</title>
+        <defs>
+          <linearGradient id="mar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1C6585"/><stop offset="1" stop-color="#0E4661"/></linearGradient>
+          <linearGradient id="areia" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EEDDB8"/><stop offset="1" stop-color="#DCC394"/></linearGradient>
+          <radialGradient id="sol"><stop offset="0" stop-color="#FFE7B0" stop-opacity=".55"/><stop offset="1" stop-color="#FFE7B0" stop-opacity="0"/></radialGradient>
+          <clipPath id="moldura"><rect width="600" height="520" rx="28"/></clipPath>
+        </defs>
+        <g clip-path="url(#moldura)">
+          <rect width="600" height="520" fill="#0F3B52"/>
+          <circle cx="430" cy="190" r="170" fill="url(#sol)"/>
+          <circle cx="430" cy="215" r="62" fill="#FFE2A6" opacity=".9"/>
+          <!-- mar -->
+          <rect y="290" width="600" height="140" fill="url(#mar)"/>
+          <g fill="none" stroke="#FFFFFF" stroke-opacity=".2" stroke-width="2" stroke-linecap="round">
+            <path d="M330 312h60M420 318h90M520 309h50M300 340h40M460 346h70M360 368h60M540 372h40"/>
+          </g>
+          <rect x="368" y="292" width="124" height="5" fill="#FFE2A6" opacity=".35"/>
+          <!-- barco (dhow) -->
+          <g>
+            <path d="M398 334 Q442 348 488 334 L480 344 Q442 356 405 344 Z" fill="#5B3B22"/>
+            <path d="M444 334 L444 250" stroke="#5B3B22" stroke-width="3"/>
+            <path d="M446 330 L476 238 L402 312 Z" fill="#F7EFE2"/>
+            <g fill="none" stroke="#46C46A" stroke-width="3" stroke-linecap="round">
+              <path d="M468 222a14 14 0 0 1 18 0"/><path d="M461 213a26 26 0 0 1 32 0" opacity=".7"/><path d="M454 204a38 38 0 0 1 46 0" opacity=".45"/>
+            </g>
+          </g>
+          <!-- praia -->
+          <path d="M0 408 Q140 380 300 398 T600 392 V520 H0 Z" fill="url(#areia)"/>
+          <path d="M0 408 Q140 380 300 398 T600 392" fill="none" stroke="#FFFFFF" stroke-opacity=".55" stroke-width="3"/>
+          <!-- linhas de dados -->
+          <g fill="none" stroke="#2F8A3B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+            <path id="l1" d="M150 462 H246 V442 H272"/>
+            <path id="l2" d="M150 478 H358 V472 H382"/>
+            <path id="l3" d="M358 472 V428 H506"/>
+          </g>
+          <g fill="#2F8A3B"><circle cx="246" cy="462" r="4.5"/><circle cx="358" cy="472" r="4.5"/><circle cx="358" cy="428" r="4.5"/></g>
+          <g fill="#FFFFFF">
+            <circle r="4.5"><animateMotion dur="2.6s" repeatCount="indefinite"><mpath href="#l1"/></animateMotion></circle>
+            <circle r="4.5"><animateMotion dur="3.2s" begin=".8s" repeatCount="indefinite"><mpath href="#l2"/></animateMotion></circle>
+            <circle r="4.5"><animateMotion dur="2.4s" begin="1.4s" repeatCount="indefinite"><mpath href="#l3"/></animateMotion></circle>
+          </g>
+          <!-- escola -->
+          <g>
+            <rect x="272" y="414" width="64" height="44" fill="#F7F4EE"/>
+            <path d="M265 416 L304 390 L343 416 Z" fill="#1C6585"/>
+            <rect x="296" y="434" width="16" height="24" fill="#0F3B52"/>
+            <rect x="279" y="424" width="11" height="10" fill="#9CC9DC"/><rect x="318" y="424" width="11" height="10" fill="#9CC9DC"/>
+            <path d="M304 390 V364" stroke="#2B3238" stroke-width="2.5"/>
+            <path d="M305 365 h18 l-5 6 5 6 h-18 z" fill="#46C46A"/>
+            <text x="304" y="480" text-anchor="middle" font-size="14" fill="#2B3238">Escola</text>
+          </g>
+          <!-- loja -->
+          <g>
+            <rect x="382" y="446" width="64" height="42" fill="#F7F4EE"/>
+            <g><rect x="377" y="436" width="74" height="13" fill="#F7F4EE"/><rect x="377" y="436" width="10" height="13" fill="#2F8A3B"/><rect x="397" y="436" width="10" height="13" fill="#2F8A3B"/><rect x="417" y="436" width="10" height="13" fill="#2F8A3B"/><rect x="437" y="436" width="10" height="13" fill="#2F8A3B"/></g>
+            <rect x="390" y="458" width="22" height="16" fill="#9CC9DC"/><rect x="420" y="458" width="18" height="30" fill="#0F3B52"/>
+            <text x="414" y="508" text-anchor="middle" font-size="14" fill="#2B3238">Loja</text>
+          </g>
+          <!-- lodge com tecto de macuti -->
+          <g>
+            <rect x="506" y="420" width="60" height="36" fill="#F7F4EE"/>
+            <path d="M494 424 L536 382 L578 424 Z" fill="#C79A55"/>
+            <g stroke="#A47A3B" stroke-width="2"><path d="M506 412h60M516 402h40M526 392h20"/></g>
+            <rect x="528" y="432" width="16" height="24" fill="#0F3B52"/>
+            <text x="536" y="478" text-anchor="middle" font-size="14" fill="#2B3238">Lodge</text>
+          </g>
+          <!-- palmeira: as folhas são circuitos -->
+          <path d="M138 482 C150 400 168 300 204 206" fill="none" stroke="#7A5634" stroke-width="17" stroke-linecap="round"/>
+          <g stroke="#5B3B22" stroke-width="2.5" stroke-linecap="round" opacity=".7"><path d="M138 452h14M143 420h14M149 388h14M156 356h14M164 324h14M173 292h14M182 262h13M192 234h12"/></g>
+          <g fill="none" stroke="#46C46A" stroke-width="7" stroke-linecap="round">
+            <path d="M204 206 C168 172 120 166 78 188"/>
+            <path d="M204 206 C190 152 150 122 108 112"/>
+            <path d="M204 206 C214 142 244 110 286 98"/>
+            <path d="M204 206 C250 172 300 172 338 198"/>
+            <path d="M204 206 C240 208 270 232 286 266"/>
+            <path d="M204 206 C168 216 140 246 128 278"/>
+          </g>
+          <g fill="none" stroke="#46C46A" stroke-width="3" stroke-linecap="round">
+            <path d="M130 172 l-8 -22"/><path d="M152 130 l2 -22"/><path d="M246 124 l-6 -20"/><path d="M290 180 l10 -18"/><path d="M262 238 l20 -4"/><path d="M152 240 l-20 -2"/>
+          </g>
+          <g fill="#0F3B52" stroke="#46C46A" stroke-width="3">
+            <circle cx="78" cy="188" r="8"/><circle cx="108" cy="112" r="8"/><circle cx="286" cy="98" r="8"/><circle cx="338" cy="198" r="8"/><circle cx="286" cy="266" r="8"/><circle cx="128" cy="278" r="8"/>
+            <circle cx="122" cy="150" r="5"/><circle cx="154" cy="108" r="5"/><circle cx="240" cy="104" r="5"/><circle cx="300" cy="162" r="5"/><circle cx="282" cy="234" r="5"/><circle cx="132" cy="238" r="5"/>
+          </g>
+          <g fill="#5B3B22"><circle cx="196" cy="218" r="8"/><circle cx="212" cy="221" r="8"/><circle cx="204" cy="231" r="8"/></g>
+        </g>
+      </svg>
     </div>
   </section>
 
-  <!-- SERVIÇOS -->
-  <section class="section s2" id="servicos">
+  <!-- ===================== FACTOS ===================== -->
+  <div class="factos">
     <div class="wrap">
-      <div class="s2-head">
+      <ul>
+        <li><b>Sede em Inhambane</b><span>Vila de Morrumbene</span></li>
+        <li><b>Todo o país</b><span>Projectos e formação online</span></li>
+        <li><b>Proposta por escrito</b><span>Prazo e preço antes de começar</span></li>
+        <li><b>Resposta em 48 horas</b><span>Por WhatsApp ou email</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ===================== SERVIÇOS ===================== -->
+  <section class="section" id="servicos">
+    <div class="wrap">
+      <div class="head">
         <div>
-          <p class="eyebrow">Serviços</p>
+          <p class="kicker">Serviços</p>
           <h2>Do primeiro site ao sistema da tua instituição</h2>
         </div>
-        <p class="lede">Escolhe o que precisas. Fazemos uma proposta clara, com prazo e preço, antes de começar.</p>
+        <p class="lede">Escolhe o que precisas. Antes de começar, recebes uma proposta clara, com o que vamos fazer, o prazo e o preço.</p>
       </div>
-
-      <div class="s2-grid">
-        <article class="s2-card">
-          <svg class="s2-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7 3 12l5 5M16 7l5 5-5 5M14 4l-4 16"/></svg>
+      <div class="serv-grid">
+        <article class="serv">
+          <span class="serv-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7 3 12l5 5M16 7l5 5-5 5M14 4l-4 16"/></svg></span>
           <h3>Software à medida</h3>
-          <p>Sistemas de gestão de stock, notas, registos e facturação, desenhados para o teu processo.</p>
-          <span class="s2-para">Lojas · escolas · ONGs</span>
+          <p>Sistemas desenhados para o teu processo, em vez de obrigar a equipa a mudar o que já funciona.</p>
+          <ul><li>Gestão de stock e vendas</li><li>Notas, matrículas e presenças</li><li>Facturação e relatórios</li></ul>
         </article>
-        <article class="s2-card">
-          <svg class="s2-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 8h18M8 21h8M12 18v3"/></svg>
+        <article class="serv">
+          <span class="serv-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M3 8h18M8 21h8M12 17v4"/></svg></span>
           <h3>Sites e presença digital</h3>
-          <p>Sites rápidos que funcionam bem no telemóvel, perfil no Google Maps e páginas nas redes sociais.</p>
-          <span class="s2-para">Lodges · restaurantes · lojas</span>
+          <p>Sites rápidos, bonitos e fáceis de usar no telemóvel, para os teus clientes te encontrarem.</p>
+          <ul><li>Site da empresa ou do negócio</li><li>Perfil no Google Maps</li><li>Domínio e email profissional</li></ul>
         </article>
-        <article class="s2-card">
-          <svg class="s2-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="5" rx="1"/><rect x="3" y="16" width="6" height="5" rx="1"/><rect x="15" y="16" width="6" height="5" rx="1"/><path d="M12 8v4M6 16v-2h12v2"/></svg>
+        <article class="serv">
+          <span class="serv-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="5" rx="1"/><rect x="3" y="16" width="6" height="5" rx="1"/><rect x="15" y="16" width="6" height="5" rx="1"/><path d="M12 8v4M6 16v-2h12v2"/></svg></span>
           <h3>Redes e suporte informático</h3>
-          <p>Instalação de redes e internet, manutenção de computadores e apoio técnico com contrato mensal.</p>
-          <span class="s2-para">Escritórios · administrações · escolas</span>
+          <p>Internet estável, computadores a funcionar e alguém de confiança quando algo falha.</p>
+          <ul><li>Instalação de redes e Wi-Fi</li><li>Manutenção de computadores</li><li>Contrato de suporte mensal</li></ul>
         </article>
-        <article class="s2-card">
-          <svg class="s2-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+        <article class="serv">
+          <span class="serv-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V11M10 20V5M16 20v-6M22 20H2"/></svg></span>
           <h3>Dados e inteligência artificial</h3>
-          <p>Organização e análise de dados, relatórios e automatização de tarefas repetitivas com IA.</p>
-          <span class="s2-para">Projectos · instituições · investigação</span>
+          <p>Transformamos folhas soltas em informação útil, e pomos a IA a fazer o trabalho repetitivo.</p>
+          <ul><li>Painéis e relatórios automáticos</li><li>Automatização de tarefas</li><li>Assistentes virtuais com IA</li></ul>
         </article>
-        <article class="s2-card">
-          <svg class="s2-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6l-8-3Z"/><path d="m9 12 2 2 4-4"/></svg>
+        <article class="serv">
+          <span class="serv-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6l-8-3Z"/><path d="m9 12 2 2 4-4"/></svg></span>
           <h3>Segurança informática</h3>
-          <p>Cópias de segurança, protecção contra vírus, contas e palavras-passe seguras, e boas práticas para a equipa.</p>
-          <span class="s2-para">Pequenas empresas · escritórios</span>
+          <p>Protegemos os dados do teu negócio antes que um vírus ou uma avaria os leve.</p>
+          <ul><li>Cópias de segurança</li><li>Antivírus e actualizações</li><li>Boas práticas para a equipa</li></ul>
         </article>
-        <article class="s2-card s2-card-dest">
-          <svg class="s2-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9 12 4l10 5-10 5L2 9Z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/></svg>
+        <article class="serv">
+          <span class="serv-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9 12 4l10 5-10 5L2 9Z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/></svg></span>
           <h3>Formação em tecnologia</h3>
-          <p>Cursos de programação, informática e uso de IA, para turmas abertas ou para a tua equipa.</p>
-          <a class="s2-link" href="#formacao">Ver formação →</a>
+          <p>Cursos práticos para turmas abertas ou para a tua equipa, no vosso espaço ou online.</p>
+          <ul><li>Programação (C++ e Python)</li><li>Informática e Excel</li><li>IA no dia-a-dia do trabalho</li></ul>
         </article>
       </div>
     </div>
   </section>
 
-  <!-- PROCESSO -->
-  <section class="section p2" id="processo">
-    <div class="wrap">
-      <p class="eyebrow">Como trabalhamos</p>
-      <h2>Um processo simples, do pedido à entrega</h2>
-      <ol class="p2-passos">
-        <li><span class="p2-n">01</span><h3>Conversa</h3><p>Ouvimos o problema, pelo WhatsApp, por chamada ou presencialmente.</p></li>
-        <li><span class="p2-n">02</span><h3>Proposta</h3><p>Enviamos o que vamos fazer, o prazo e o preço, por escrito.</p></li>
-        <li><span class="p2-n">03</span><h3>Desenvolvimento</h3><p>Construímos e mostramos o progresso para ajustares a tempo.</p></li>
-        <li><span class="p2-n">04</span><h3>Entrega e suporte</h3><p>Entregamos, formamos quem vai usar e continuamos disponíveis.</p></li>
-      </ol>
-    </div>
-  </section>
-
-  <!-- FORMAÇÃO -->
-  <section class="section f2" id="formacao">
-    <div class="wrap f2-grid">
-      <div class="f2-intro">
-        <p class="eyebrow">Formação</p>
-        <h2>Academia ECOAI</h2>
-        <p class="lede">Formamos jovens, professores e equipas em programação e tecnologia, com aulas práticas que funcionam no telemóvel.</p>
-        <ul class="f2-lista">
-          <li>Turmas abertas, online e ao vivo</li>
-          <li>Formação à medida para escolas e empresas</li>
-          <li>Certificado e entrada em comunidades de programação dos nossos parceiros</li>
-        </ul>
+  <!-- ===================== SECTORES ===================== -->
+  <section class="section sectores" id="sectores">
+    <div class="wrap sect-grid">
+      <div class="sect-intro">
+        <p class="kicker">Para quem trabalhamos</p>
+        <h2>Soluções pensadas para a realidade de cada sector</h2>
+        <p class="lede" style="margin-top:16px">Conhecemos a rede, a energia e os recursos que existem aqui. Por isso desenhamos soluções que funcionam no dia-a-dia, não só na demonstração.</p>
       </div>
-
-      <article class="f2-curso">
-        <div class="f2-curso-top">
-          <span class="f2-badge"><span></span>Inscrições abertas</span>
-          <span class="f2-turma">1.ª turma · 40 vagas</span>
-        </div>
-        <h3>Introdução à Programação com C++</h3>
-        <p>Do zero ao primeiro projecto em 4 semanas. Não precisas de computador nem de experiência.</p>
-        <dl class="f2-factos">
-          <div><dt>Início</dt><dd>2 de Novembro</dd></div>
-          <div><dt>Duração</dt><dd>1 mês</dd></div>
-          <div><dt>Formato</dt><dd>Online</dd></div>
-          <div><dt>Inscrição</dt><dd>600 MT</dd></div>
-        </dl>
-        <div class="f2-acoes">
-          <a class="btn btn-primary" href="inscricao.html">Ver curso e inscrever-me</a>
-          <a class="f2-prog" href="inscricao.html#programa">Ver programa</a>
-        </div>
-      </article>
-    </div>
-  </section>
-
-  <!-- TECNOLOGIAS -->
-  <section class="t2" aria-labelledby="t2-titulo">
-    <div class="wrap t2-inner">
-      <h2 id="t2-titulo" class="t2-tit">Tecnologias com que trabalhamos</h2>
-      <ul class="t2-lista">
-        <li>C++</li><li>Python</li><li>JavaScript</li><li>HTML e CSS</li><li>SQL</li><li>Linux</li><li>Git</li><li>Redes TCP/IP</li><li>Google Workspace</li>
+      <ul class="sect-lista">
+        <li>
+          <span class="sect-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9 12 4l10 5-10 5L2 9Z"/><path d="M6 11v5c3 2 9 2 12 0v-5M22 9v6"/></svg></span>
+          <div><h3>Escolas e institutos</h3><p>Sistemas de notas, matrículas e presenças, salas de informática e formação de professores.</p></div>
+        </li>
+        <li>
+          <span class="sect-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V11l7-6 7 6v10M10 21v-5h4v5"/></svg></span>
+          <div><h3>Turismo e hotelaria</h3><p>Sites para lodges e restaurantes, reservas por WhatsApp, Google Maps e Wi-Fi para os hóspedes.</p></div>
+        </li>
+        <li>
+          <span class="sect-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h18l-1.5-5h-15L3 9Zm0 0v11h18V9M9 20v-6h6v6"/></svg></span>
+          <div><h3>Comércio e pequenas empresas</h3><p>Controlo de stock, vendas e facturação, cópias de segurança e presença na internet.</p></div>
+        </li>
+        <li>
+          <span class="sect-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6v3H9z"/><path d="M7 4.5H5V21h14V4.5h-2M9 13l2 2 4-4"/></svg></span>
+          <div><h3>ONGs e instituições</h3><p>Recolha e análise de dados, relatórios automáticos e redes de escritório fiáveis.</p></div>
+        </li>
       </ul>
     </div>
   </section>
 
-  <!-- SOBRE -->
-  <section class="section sobre" id="sobre">
-    <div class="wrap sobre-grid">
-      <div>
-        <p class="eyebrow">Sobre a empresa</p>
-        <h2>Eco de economia local, AI de inteligência artificial</h2>
-        <p>
-          A ECOAI SOLUTIONS é uma empresa moçambicana de tecnologia, com base na
-          vila de Morrumbene, província de Inhambane. Acreditamos que a tecnologia
-          deve criar competências e emprego no lugar onde é usada.
-        </p>
-        <ul class="valores">
-          <li><b>Local primeiro.</b> Soluções pensadas para a rede, a energia e os recursos que existem aqui.</li>
-          <li><b>Capacitação.</b> Cada projecto deixa pessoas formadas, não só um produto entregue.</li>
-          <li><b>Sustentabilidade.</b> Energia renovável e eficiência como critério desde o início.</li>
-        </ul>
-      </div>
-
-      <div class="sobre-side">
-        <div class="futuro">
-          <h3>Para onde vamos</h3>
-          <p>Começamos pela formação e pelos serviços do dia-a-dia. A seguir, queremos levar a Inhambane:</p>
-          <ul class="chips">
-            <li>Inteligência artificial</li>
-            <li>Ciência de dados</li>
-            <li>Cibersegurança</li>
-            <li>Energia solar</li>
-            <li>Agricultura de precisão</li>
-            <li>Automação e IoT</li>
-            <li>Realidade aumentada</li>
-          </ul>
+  <!-- ===================== TRABALHO FEITO ===================== -->
+  <section class="section" id="trabalho">
+    <div class="wrap">
+      <div class="head">
+        <div>
+          <p class="kicker">Trabalho feito</p>
+          <h2>Projectos que já estão a funcionar</h2>
         </div>
-        <div class="comunidade">
+        <p class="lede">Construímos as nossas próprias ferramentas com a mesma tecnologia que usamos para os clientes.</p>
+      </div>
+      <div class="casos">
+        <article class="caso">
+          <div class="caso-vis" aria-hidden="true">
+            <div class="mini">
+              <div class="mini-top"><i></i><i></i><i></i></div>
+              <div class="mini-kpis"><div><span></span><b></b></div><div><span></span><b></b></div><div><span></span><b></b></div></div>
+              <div class="mini-linhas"><p><i></i><span></span><em></em></p><p><i></i><span></span><em></em></p><p><i></i><span></span><em></em></p></div>
+            </div>
+          </div>
+          <div class="caso-corpo">
+            <span class="caso-tag">Sistema web</span>
+            <h3>Plataforma de inscrições e gestão de turmas</h3>
+            <p>Ficha de inscrição online ligada a uma base de dados, com um painel de gestão: pagamentos, relatórios, comissões de angariadores e mensagens automáticas por email e WhatsApp.</p>
+            <ul class="caso-pontos"><li>Formulário web</li><li>Google Apps Script</li><li>Painel de gestão</li><li>Emails automáticos</li></ul>
+          </div>
+        </article>
+        <article class="caso">
+          <div class="caso-vis" aria-hidden="true">
+            <div class="monitor"><pre><b>ECOAI-OS</b> · sistema operativo em C++
+
+<u>ecoai&gt;</u> calc 125 * 48
+125 * 48 = 6000
+<u>ecoai&gt;</u> tabuada 7
+  7 x 1 = 7
+  7 x 2 = 14
+<u>ecoai&gt;</u> _</pre></div>
+          </div>
+          <div class="caso-corpo">
+            <span class="caso-tag">Software educativo</span>
+            <h3>C++ em acção: laboratório interactivo</h3>
+            <p>Quatro programas em C++ que correm no navegador: um sistema operativo num PC virtual, um semáforo embebido, um fractal e um jogo 3D. Um compilador permite alterar o código e ver o resultado na hora.</p>
+            <ul class="caso-pontos"><li>C++</li><li>WebAssembly</li><li>Sistemas embebidos</li><li>Gráficos 3D</li></ul>
+            <a class="caso-link" href="cpp/">Experimentar o laboratório →</a>
+          </div>
+        </article>
+        <div class="caso-convite">
+          <div><h3>O próximo projecto pode ser o teu</h3><p>Conta-nos a ideia. Respondemos com uma proposta, sem compromisso.</p></div>
+          <a class="btn btn-dark" href="#contacto">Falar do meu projecto</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== PROCESSO ===================== -->
+  <section class="section processo" id="processo">
+    <div class="wrap">
+      <div class="head">
+        <div>
+          <p class="kicker">Como trabalhamos</p>
+          <h2>Um processo simples, do pedido à entrega</h2>
+        </div>
+        <p class="lede">Sabes sempre em que ponto está o teu projecto, e quem vai usar a solução aprende a tirar partido dela.</p>
+      </div>
+      <ol class="passos">
+        <li><h3>Conversa</h3><p>Ouvimos o problema, por WhatsApp, por chamada ou presencialmente.</p></li>
+        <li><h3>Proposta</h3><p>Enviamos por escrito o que vamos fazer, o prazo e o preço.</p></li>
+        <li><h3>Desenvolvimento</h3><p>Construímos e mostramos o progresso, para ajustares a tempo.</p></li>
+        <li><h3>Entrega e suporte</h3><p>Entregamos, formamos quem vai usar e continuamos disponíveis.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ===================== ACADEMIA ===================== -->
+  <section class="section academia" id="academia">
+    <div class="wrap acad-grid">
+      <div>
+        <p class="kicker">Academia ECOAI</p>
+        <h2>Formamos quem vai construir a tecnologia de amanhã</h2>
+        <p class="lede">Aulas práticas de programação e tecnologia para jovens, professores e equipas, que funcionam até no telemóvel.</p>
+        <ul class="acad-lista">
+          <li>Turmas online e ao vivo, para todo o país</li>
+          <li>Formação à medida para escolas e empresas</li>
+          <li>Certificado e projecto final para mostrar</li>
+          <li>Ligação a comunidades de programação parceiras</li>
+        </ul>
+        <a class="btn btn-primary" href="#contacto" data-servico="Próximas turmas da Academia">Quero saber das próximas turmas</a>
+      </div>
+      <div class="acad-cartoes">
+        <article class="acad-cartao">
+          <span class="estado">1.ª turma concluída · 2026</span>
+          <h3>Introdução à Programação com C++</h3>
+          <p>Quatro semanas, do primeiro programa a um mini-sistema de stock, com aulas ao vivo e exercícios práticos.</p>
+          <a href="inscricao.html#programa">Ver o programa do curso →</a>
+        </article>
+        <article class="acad-cartao">
+          <span class="estado">Laboratório aberto</span>
+          <h3>C++ em acção</h3>
+          <p>O laboratório usado na última aula: um sistema operativo, um semáforo, um fractal e um jogo 3D, todos em C++.</p>
+          <a href="cpp/">Abrir o laboratório →</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== TECNOLOGIAS ===================== -->
+  <section class="tec" aria-labelledby="tecTit">
+    <div class="wrap tec-in">
+      <h2 id="tecTit">Tecnologias com que trabalhamos</h2>
+      <ul><li>C++</li><li>Python</li><li>JavaScript</li><li>HTML e CSS</li><li>SQL</li><li>WebAssembly</li><li>Linux</li><li>Git</li><li>Redes TCP/IP</li><li>Google Workspace</li></ul>
+    </div>
+  </section>
+
+  <!-- ===================== SOBRE ===================== -->
+  <section class="section" id="sobre">
+    <div class="wrap sobre-grid">
+      <div class="sobre-texto">
+        <p class="kicker">Sobre nós</p>
+        <h2>ECO de economia local, AI de inteligência artificial</h2>
+        <p>A ECOAI SOLUTIONS é uma empresa moçambicana de tecnologia, com sede na vila de Morrumbene, província de Inhambane. Acreditamos que a tecnologia deve criar competências e emprego no lugar onde é usada.</p>
+        <div class="valores">
+          <div class="valor"><i>1</i><div><h3>Local primeiro</h3><p>Soluções pensadas para a rede, a energia e os recursos que existem aqui.</p></div></div>
+          <div class="valor"><i>2</i><div><h3>Capacitação</h3><p>Cada projecto deixa pessoas formadas, não só um produto entregue.</p></div></div>
+          <div class="valor"><i>3</i><div><h3>Sustentabilidade</h3><p>Energia renovável e eficiência como critério desde o início.</p></div></div>
+        </div>
+      </div>
+      <div class="sobre-lado">
+        <div class="bloco">
+          <h3>Para onde vamos</h3>
+          <p>Começámos pela formação e pelos serviços do dia-a-dia. A seguir, queremos levar a Inhambane:</p>
+          <ul class="chips"><li>Inteligência artificial</li><li>Ciência de dados</li><li>Cibersegurança</li><li>Energia solar</li><li>Agricultura de precisão</li><li>Automação e IoT</li><li>Realidade aumentada</li></ul>
+        </div>
+        <div class="bloco">
           <h3>Comunidade</h3>
           <p>Participamos como parceiros em eventos que formam talento tecnológico em Moçambique:</p>
-          <ul>
+          <ul class="com">
             <li><b>IndabaX Moçambique</b>, encontro de inteligência artificial e ciência de dados</li>
             <li><b>Hack4Dev</b>, competição de inovação para problemas reais</li>
           </ul>
@@ -235,13 +379,13 @@
     </div>
   </section>
 
-  <!-- PERGUNTAS -->
-  <section class="section perguntas" id="perguntas">
-    <div class="wrap perguntas-grid">
+  <!-- ===================== PERGUNTAS ===================== -->
+  <section class="section perg" id="perguntas">
+    <div class="wrap perg-grid">
       <div>
-        <p class="eyebrow">Perguntas frequentes</p>
+        <p class="kicker">Perguntas frequentes</p>
         <h2>O que mais nos perguntam</h2>
-        <p class="perguntas-mais">Tens outra dúvida? <a href="#contacto">Fala connosco</a>.</p>
+        <p>Tens outra dúvida? <a href="#contacto">Fala connosco</a>.</p>
       </div>
       <div class="faq">
         <details>
@@ -253,78 +397,66 @@
           <p>Sim. Sites, sistemas, dados e formação fazemos para todo o país, online. Instalação de redes e suporte presencial fazemos sobretudo na província de Inhambane.</p>
         </details>
         <details>
+          <summary>Continuam a dar apoio depois da entrega?</summary>
+          <p>Sim. Cada entrega inclui formação para quem vai usar a solução, e podemos combinar um contrato de suporte mensal para manutenção e actualizações.</p>
+        </details>
+        <details>
           <summary>Dão formação para escolas e empresas?</summary>
           <p>Sim. Preparamos cursos à medida (programação, informática na óptica do utilizador, Excel e uso de IA no trabalho), no vosso espaço ou online.</p>
         </details>
         <details>
-          <summary>Como me inscrevo no curso de C++?</summary>
-          <p>Na <a href="inscricao.html">página do curso</a>: preenches a ficha em 2 minutos, pagas a inscrição e envias o comprovativo por WhatsApp.</p>
+          <summary>Quando abre a próxima turma da Academia?</summary>
+          <p>Ainda não há data marcada. Deixa o teu contacto no formulário, com o assunto "Próximas turmas da Academia", e avisamos-te assim que as inscrições abrirem.</p>
         </details>
       </div>
     </div>
   </section>
 
-  <!-- CONTACTO -->
-  <section class="section contacto c2" id="contacto">
-    <div class="wrap contacto-grid">
+  <!-- ===================== CONTACTO ===================== -->
+  <section class="section contacto" id="contacto">
+    <div class="wrap cont-grid">
       <div>
-        <p class="eyebrow">Contacto</p>
+        <p class="kicker">Contacto</p>
         <h2>Vamos falar do teu projecto</h2>
         <p class="lede">Conta-nos o que precisas. Respondemos em até 48 horas com os próximos passos.</p>
         <ul class="canais">
-          <li data-canal="whatsapp" hidden>
-            <span class="canal-label">WhatsApp</span>
-            <a id="waLink" href="#" target="_blank" rel="noopener"></a>
-          </li>
-          <li data-canal="email" hidden>
-            <span class="canal-label">Email</span>
-            <a id="emailLink" href="#"></a>
-          </li>
-          <li>
-            <span class="canal-label">Onde estamos</span>
-            <span>Bairro de Jogo, Vila de Morrumbene<br>Distrito de Morrumbene, Inhambane, Moçambique</span>
-          </li>
+          <li data-canal="whatsapp" hidden><span class="canal-label">WhatsApp</span><a id="waLink" href="#" target="_blank" rel="noopener"></a></li>
+          <li data-canal="email" hidden><span class="canal-label">Email</span><a id="emailLink" href="#"></a></li>
+          <li><span class="canal-label">Onde estamos</span><span>Bairro de Jogo, Vila de Morrumbene<br>Inhambane, Moçambique</span></li>
         </ul>
       </div>
-
-      <form class="form c2-form" id="contactoForm" novalidate>
-        <input type="hidden" name="_subject" value="Pedido pelo site ECOAI">
-        <input type="text" name="_gotcha" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
-        <div class="row-2">
-          <div class="field">
-            <label for="c-nome">Nome</label>
-            <input id="c-nome" name="nome" type="text" autocomplete="name" required>
+      <div class="cartao-form">
+        <form class="form" id="contactoForm" novalidate>
+          <input type="hidden" name="_subject" value="Pedido pelo site ECOAI">
+          <input type="text" name="_gotcha" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <div class="row-2">
+            <div class="field"><label for="c-nome">Nome</label><input id="c-nome" name="nome" type="text" autocomplete="name" required></div>
+            <div class="field"><label for="c-tel">Telefone ou email</label><input id="c-tel" name="contacto" type="text" required></div>
           </div>
           <div class="field">
-            <label for="c-tel">Telefone ou email</label>
-            <input id="c-tel" name="contacto" type="text" required>
+            <label for="c-serv">O que precisas?</label>
+            <select id="c-serv" name="servico" required>
+              <option value="">Escolhe…</option>
+              <option>Software à medida</option>
+              <option>Site ou presença digital</option>
+              <option>Redes e suporte informático</option>
+              <option>Dados e inteligência artificial</option>
+              <option>Segurança informática</option>
+              <option>Formação para a minha equipa</option>
+              <option>Próximas turmas da Academia</option>
+              <option>Outro assunto</option>
+            </select>
           </div>
-        </div>
-        <div class="field">
-          <label for="c-serv">O que precisas?</label>
-          <select id="c-serv" name="servico" required>
-            <option value="">Escolhe…</option>
-            <option>Software à medida</option>
-            <option>Site ou presença digital</option>
-            <option>Redes e suporte informático</option>
-            <option>Dados e inteligência artificial</option>
-            <option>Segurança informática</option>
-            <option>Formação para a minha equipa</option>
-            <option>Outro assunto</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="c-msg">Descreve o pedido</label>
-          <textarea id="c-msg" name="mensagem" rows="4" required placeholder="Ex.: Tenho uma loja em Maxixe e quero um sistema de stock."></textarea>
-        </div>
-        <p class="form-error" id="contactoErro" role="alert" hidden></p>
-        <button type="submit" class="btn btn-primary" id="contactoBtn">Enviar pedido</button>
-        <div class="form-done" id="contactoOk" role="status" hidden>
-          <h3>Pedido enviado</h3>
-          <p id="contactoOkMsg">Obrigado. Respondemos em até 48 horas.</p>
-          <a class="btn btn-ghost" id="contactoWa" href="#" target="_blank" rel="noopener" hidden>Abrir WhatsApp</a>
-        </div>
-      </form>
+          <div class="field"><label for="c-msg">Descreve o pedido</label><textarea id="c-msg" name="mensagem" rows="4" required placeholder="Ex.: Tenho uma loja em Maxixe e quero um sistema de stock."></textarea></div>
+          <p class="form-error" id="contactoErro" role="alert" hidden></p>
+          <button type="submit" class="btn btn-primary" id="contactoBtn">Enviar pedido</button>
+          <div class="form-done" id="contactoOk" role="status" hidden>
+            <h3>Pedido enviado</h3>
+            <p id="contactoOkMsg">Obrigado. Respondemos em até 48 horas.</p>
+            <a class="btn btn-dark" id="contactoWa" href="#" target="_blank" rel="noopener" hidden>Abrir WhatsApp</a>
+          </div>
+        </form>
+      </div>
     </div>
   </section>
 
@@ -335,36 +467,46 @@
   <span>WhatsApp</span>
 </a>
 
-<footer class="site-footer">
-  <div class="wrap footer-grid">
-    <div class="footer-brand">
-      <div class="footer-logo">
-        <img src="logo-ecoai.svg" alt="" width="32" height="32">
-        <span>ECOAI SOLUTIONS</span>
-      </div>
-      <p>Engenharia de software, soluções digitais e formação, a partir de Morrumbene, Inhambane.</p>
+<footer class="rodape">
+  <div class="wrap rodape-grid">
+    <div>
+      <a class="marca" href="#inicio"><img src="logo-ecoai.svg" alt="" width="40" height="40"><b>ECOAI <span>SOLUTIONS</span></b></a>
+      <p>Software, sites, redes, dados e formação em tecnologia, a partir de Morrumbene, Inhambane, para todo Moçambique.</p>
     </div>
-    <nav class="footer-col" aria-label="Rodapé">
-      <span class="footer-h">Empresa</span>
-      <a href="#servicos">Serviços</a>
-      <a href="#processo">Como trabalhamos</a>
-      <a href="#formacao">Formação</a>
-      <a href="#sobre">Sobre</a>
-      <a href="inscricao.html">Curso de C++</a>
+    <nav class="rodape-col" aria-label="Empresa">
+      <h3>Empresa</h3>
+      <a href="#servicos">Serviços</a><a href="#trabalho">Trabalho feito</a><a href="#processo">Como trabalhamos</a><a href="#sobre">Sobre nós</a>
     </nav>
-    <div class="footer-col">
-      <span class="footer-h">Contacto</span>
+    <nav class="rodape-col" aria-label="Academia">
+      <h3>Academia</h3>
+      <a href="#academia">Formação</a><a href="inscricao.html#programa">Curso de C++</a><a href="cpp/">Laboratório C++ em acção</a>
+    </nav>
+    <div class="rodape-col">
+      <h3>Contacto</h3>
       <a id="footWa" href="#" target="_blank" rel="noopener" hidden></a>
       <a id="footEmail" href="#" hidden></a>
       <span>Morrumbene, Inhambane, Moçambique</span>
     </div>
   </div>
-  <div class="wrap footer-base">
+  <div class="wrap rodape-base">
     <p>© <span id="year">2026</span> ECOAI SOLUTIONS</p>
+    <p>Feito em Moçambique</p>
   </div>
 </footer>
 
 <script src="script.js"></script>
 <script src="chatbot.js"></script>
+<script>
+{
+  // botões que já escolhem o assunto no formulário
+  document.querySelectorAll('[data-servico]').forEach(a => a.addEventListener('click', () => {
+    const s = document.getElementById('c-serv');
+    if (s) s.value = a.dataset.servico;
+  }));
+  // sem animação para quem a desligou no sistema
+  const cena = document.querySelector('.cena');
+  if (cena && window.matchMedia('(prefers-reduced-motion: reduce)').matches && cena.pauseAnimations) cena.pauseAnimations();
+}
+</script>
 </body>
 </html>

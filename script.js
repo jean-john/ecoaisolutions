@@ -59,7 +59,8 @@ if (waDigits) {
   const geral = waUrl('Olá ECOAI SOLUTIONS, gostaria de mais informações.');
   showLink('#waLink', geral, formatPhone(waDigits), '[data-canal="whatsapp"]');
   showLink('#footWa', geral, 'WhatsApp ' + formatPhone(waDigits));
-  showLink('#waFloat', waUrl('Olá ECOAI SOLUTIONS, gostaria de saber mais sobre o curso de C++.'));
+  const naInscricao = !!document.getElementById('inscricaoForm');
+  showLink('#waFloat', waUrl(naInscricao ? 'Olá ECOAI SOLUTIONS, gostaria de saber mais sobre o curso de C++.' : 'Olá ECOAI SOLUTIONS, gostaria de mais informações sobre os vossos serviços.'));
 }
 const msgComprovativo = metodo => waUrl(`Olá ECOAI SOLUTIONS, envio o comprovativo de pagamento (${metodo}) da inscrição no curso de C++. O meu nome completo é: `);
 if (waDigits) showLink('#waComprovativo', msgComprovativo('M-Pesa'));

@@ -14,18 +14,19 @@
   // Botões: [texto, endereço]. Endereços "wa:" abrem o WhatsApp com essa mensagem.
   const RESPOSTAS = [
     { id: 'ola', chaves: ['ola', 'bom dia', 'boa tarde', 'boa noite', 'oi', 'saudacoes', 'hello', 'hi'],
-      texto: 'Olá! 👋 Sou o assistente da ECOAI SOLUTIONS. Posso ajudar com o curso de C++, inscrições e pagamentos. O que queres saber?',
+      texto: 'Olá! 👋 Sou o assistente da ECOAI SOLUTIONS. Posso ajudar com os nossos serviços, orçamentos e a Academia. O que procuras?',
       sugestoes: true },
     { id: 'curso', chaves: ['curso', 'programa', 'conteudo', 'aprender', 'aulas', 'materia', 'temas', 'semana', 'o que vou'],
       texto: 'O curso <b>Introdução à Programação com C++</b> dura 4 semanas:<br>1) Primeiro programa, variáveis e operações<br>2) Decisões: if, else, switch<br>3) Repetições e funções<br>4) Vectores e projecto final (um mini-sistema de stock)',
       botoes: [['Inscrever-me', LINK_INSC]] },
-    { id: 'inicio', chaves: ['quando', 'comeca', 'inicio', 'data', 'dia', 'arranca', 'primeira aula', 'novembro'],
-      texto: 'A primeira aula é na <b>segunda-feira, 2 de Novembro de 2026</b>. O curso dura 1 mês (4 semanas).' },
+    { id: 'inicio', chaves: ['quando', 'comeca', 'inicio', 'data', 'dia', 'arranca', 'primeira aula', 'proxima turma', 'turma', 'turmas', 'novembro'],
+      texto: 'A <b>1.ª turma</b> de C++ decorreu entre Novembro e Dezembro de 2026. A data da próxima turma ainda não está marcada: deixa o teu contacto e avisamos-te.',
+      botoes: [['Quero ser avisado', 'wa:Olá ECOAI SOLUTIONS, quero ser avisado(a) quando abrir a próxima turma da Academia. O meu nome é: ']] },
     { id: 'duracao', chaves: ['quanto tempo', 'duracao', 'dura', 'semanas', 'meses', 'termina', 'acaba'],
-      texto: 'O curso dura <b>1 mês</b> (4 semanas), de 2 a 29 de Novembro.' },
+      texto: 'O curso de Introdução à Programação com C++ dura <b>1 mês</b> (4 semanas).' },
     { id: 'preco', chaves: ['preco', 'custa', 'custo', 'gratis', 'gratuito', 'barato', 'valor', 'quanto', 'pagar quanto', 'mt', 'meticais', 'caro', 'propina'],
-      texto: 'A inscrição custa <b>600 MT</b>, pagamento único. Podes pagar por M-Pesa, e-Mola ou banco (BCI, FNB, Millennium bim).',
-      botoes: [['Ver formas de pagamento', LINK_PAG]] },
+      texto: 'Para sites e sistemas, enviamos uma <b>proposta com o preço por escrito</b>, sem compromisso. Na 1.ª turma, o curso de C++ custou 600 MT; o preço das próximas turmas é anunciado quando abrirem as inscrições.',
+      botoes: [['Pedir orçamento', 'wa:Olá ECOAI SOLUTIONS, gostaria de pedir um orçamento para: ']] },
     { id: 'pagamento', chaves: ['pagar', 'pago', 'pagas', 'paga', 'pagamento', 'pagamentos', 'forma de pagar', 'carteira', 'mpesa', 'm-pesa', 'emola', 'e-mola', 'banco', 'nib', 'conta', 'transferencia', 'deposito', 'bci', 'fnb', 'bim', 'millennium'],
       texto: 'Podes pagar de 3 formas:<br>📱 <b>M-Pesa:</b> 84 381 3137 (Jean Marie John)<br>📱 <b>e-Mola:</b> 86 249 7846 (Jean Marie John)<br>🏦 <b>Banco:</b> BCI, FNB ou Millennium bim<br>Os números de conta e NIB estão na secção de pagamento.',
       botoes: [['Ver contas e NIB', LINK_PAG]] },
@@ -33,8 +34,8 @@
       texto: 'Depois de pagar, envia a foto ou o PDF do comprovativo por WhatsApp, com o teu nome completo. Depois confirmamos a tua vaga.',
       botoes: [['Enviar comprovativo', 'wa:Olá ECOAI SOLUTIONS, envio o comprovativo de pagamento da inscrição no curso de C++. O meu nome completo é: ']] },
     { id: 'inscricao', chaves: ['inscrever', 'inscreve', 'inscricao', 'inscricoes', 'inscrevo-me', 'candidatar', 'inscrevo', 'registar', 'registo', 'ficha', 'matricula', 'como entro', 'participar', 'quero entrar'],
-      texto: 'Inscrever-te leva 2 minutos:<br>1) Preenche a ficha de inscrição<br>2) Paga os 600 MT<br>3) Envia o comprovativo por WhatsApp<br>Recebes o link das aulas antes de 2 de Novembro.',
-      botoes: [['Abrir ficha de inscrição', LINK_INSC]] },
+      texto: 'As inscrições para a próxima turma ainda não abriram. Deixa o teu contacto e avisamos-te assim que abrirem.',
+      botoes: [['Quero ser avisado', 'wa:Olá ECOAI SOLUTIONS, quero ser avisado(a) quando abrir a próxima turma da Academia. O meu nome é: ']] },
     { id: 'requisitos', chaves: ['computador', 'portatil', 'laptop', 'telemovel', 'celular', 'internet', 'preciso', 'requisito', 'saber programar', 'nunca programei', 'experiencia', 'iniciante', 'zero'],
       texto: 'Não precisas de saber programar: começamos do zero. 💡<br>Basta um <b>telemóvel ou computador com internet</b>. Os exercícios correm num compilador online que funciona no navegador do telemóvel.' },
     { id: 'horario', chaves: ['horario', 'hora', 'que horas', 'noite', 'manha', 'tarde', 'sabado', 'fim de semana'],
@@ -46,17 +47,19 @@
     { id: 'comunidade', chaves: ['comunidade', 'parceiro', 'parceiros', 'depois do curso', 'emprego', 'trabalho', 'estagio', 'indabax', 'hack4dev'],
       texto: 'Depois do curso, ligamos-te a <b>comunidades de programação</b> através dos nossos parceiros, para continuares a aprender e a conhecer outras pessoas da área.' },
     { id: 'vagas', chaves: ['vagas', 'lugares', 'limite', 'quantas pessoas', 'esgotado', 'ainda ha'],
-      texto: 'A turma tem <b>40 vagas</b>. A vaga fica garantida quando recebemos o comprovativo de pagamento.',
-      botoes: [['Garantir a minha vaga', LINK_INSC]] },
+      texto: 'A 1.ª turma teve <b>40 vagas</b>. O número de vagas da próxima turma é anunciado quando abrirem as inscrições.',
+      botoes: [['Quero ser avisado', 'wa:Olá ECOAI SOLUTIONS, quero ser avisado(a) quando abrir a próxima turma da Academia. O meu nome é: ']] },
     { id: 'idade', chaves: ['idade', 'anos', 'menor', 'crianca', 'adolescente', 'velho', 'adulto'],
       texto: 'O curso é para quem tem <b>14 anos ou mais</b>: estudantes, professores, jovens à procura de emprego e qualquer pessoa curiosa.' },
     { id: 'cpp', chaves: ['c++', 'cpp', 'porque c', 'linguagem', 'python', 'java', 'html'],
       texto: 'C++ é uma das linguagens mais usadas no mundo: em jogos, aplicações, sistemas e engenharia. Aprender com C++ dá-te bases sólidas que depois servem para qualquer outra linguagem.' },
     { id: 'servicos', chaves: ['servico', 'servicos', 'site', 'website', 'manutencao', 'rede', 'redes', 'empresa', 'orcamento', 'software', 'sistema', 'formacao para'],
-      texto: 'Além dos cursos, a ECOAI SOLUTIONS faz <b>sites</b>, <b>manutenção de computadores e redes</b>, <b>software à medida</b> e <b>formação para equipas</b>. Pede-nos um orçamento.',
+      texto: 'A ECOAI SOLUTIONS faz <b>software à medida</b>, <b>sites</b>, <b>redes e suporte informático</b>, <b>dados e IA</b>, <b>segurança informática</b> e <b>formação</b>. Pede-nos um orçamento, sem compromisso.',
       botoes: [['Pedir orçamento', 'wa:Olá ECOAI SOLUTIONS, gostaria de pedir um orçamento para: ']] },
     { id: 'empresa', chaves: ['ecoai', 'quem sao', 'sobre vos', 'sobre a empresa', 'quem e'],
       texto: 'A <b>ECOAI SOLUTIONS</b> é uma empresa moçambicana de tecnologia, com base em Morrumbene, Inhambane. Formamos pessoas e criamos soluções digitais para escolas, negócios e instituições.' },
+    { id: 'local', chaves: ['onde estao', 'onde fica', 'onde ficam', 'localizacao', 'morada', 'endereco', 'escritorio', 'sede'],
+      texto: 'Estamos no <b>Bairro de Jogo, Vila de Morrumbene</b>, Inhambane. Sites, sistemas, dados e formação fazemos para todo o país, online.' },
     { id: 'contacto', chaves: ['contacto', 'contato', 'falar', 'pessoa', 'humano', 'whatsapp', 'telefone', 'numero', 'email', 'ligar', 'atendente'],
       texto: 'Claro! Podes falar connosco directamente:<br>💬 WhatsApp: <b>84 381 3137</b><br>✉️ ecoaisolutionssusa@gmail.com',
       botoes: [['Abrir WhatsApp', 'wa:Olá ECOAI SOLUTIONS, tenho uma dúvida: ']] },
@@ -69,7 +72,9 @@
     botoes: [['Perguntar no WhatsApp', 'wa:Olá ECOAI SOLUTIONS, tenho uma dúvida: ']]
   };
 
-  const SUGESTOES = ['Quando começa?', 'Quanto custa?', 'Como pago?', 'Como me inscrevo?', 'Preciso de computador?', 'Falar com uma pessoa'];
+  const SUGESTOES = naPaginaInscricao
+    ? ['Próxima turma', 'Quanto custa?', 'Como pago?', 'Preciso de computador?', 'Falar com uma pessoa']
+    : ['Que serviços fazem?', 'Pedir orçamento', 'Fazem sites?', 'Próxima turma de C++', 'Onde estão?', 'Falar com uma pessoa'];
 
   const norm = s => ' ' + s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9+\- ]/g, ' ').replace(/\s+/g, ' ') + ' ';
 
